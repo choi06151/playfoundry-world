@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldstudio:artifact_manifest",
+  "title": "Provenance of a generated artifact (output)",
+  "type": "object",
+  "properties": {
+    "manifest_version": {
+      "type": "string"
+    },
+    "artifact_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "studio": {
+      "type": "string"
+    },
+    "studio_version": {
+      "type": "string"
+    },
+    "generator": {
+      "type": "string"
+    },
+    "generator_version": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "spec_hash": {
+      "type": "string"
+    },
+    "map_hash": {
+      "type": "string"
+    },
+    "job_id": {
+      "type": "string"
+    },
+    "path": {
+      "type": "string"
+    },
+    "config_file": {
+      "type": "string"
+    },
+    "qa_status": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed",
+        "not_run"
+      ]
+    },
+    "score": {
+      "type": "number"
+    },
+    "hard_failures": {
+      "type": "integer"
+    },
+    "warnings": {
+      "type": "integer"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact_file"
+      }
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "artifact_file": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

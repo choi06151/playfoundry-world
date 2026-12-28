@@ -1,0 +1,15 @@
+{
+  "level_name": "Combat_Arena",
+  "map_type": "combat_arena",
+  "seed": 12,
+  "art_style": "stylized_dark_fantasy",
+  "theme": "ancient_ruins",
+  "camera": {
+    "type": "quarter_view"
+  },
+  "player_profile_ref": "fast_dash_melee",
+  "arena": {
+    "shape": "circle",
+    "pillar_count": 6
+  }
+}

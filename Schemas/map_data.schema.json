@@ -1,0 +1,1158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldstudio:map_data",
+  "title": "Engine-neutral map (output)",
+  "type": "object",
+  "description": "Engine-neutral, editable result. Adapters (Unity, Unreal, ...) only ever read this. Contains no timestamps or paths, so equal input gives byte-equal JSON; provenance lives in the artifact manifest.",
+  "properties": {
+    "format": {
+      "type": "string"
+    },
+    "format_version": {
+      "type": "string"
+    },
+    "coordinates": {
+      "type": "string",
+      "description": "\"metres, y_up, left_handed\". Adapters convert."
+    },
+    "level_name": {
+      "type": "string"
+    },
+    "map_type": {
+      "type": "string"
+    },
+    "theme": {
+      "type": "string"
+    },
+    "art_style": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "generator": {
+      "$ref": "#/$defs/generator_info"
+    },
+    "player": {
+      "$ref": "#/$defs/player_profile"
+    },
+    "camera": {
+      "$ref": "#/$defs/camera_profile"
+    },
+    "bounds_min": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "bounds_max": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "spawn": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "goal": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "graph": {
+      "$ref": "#/$defs/layout_graph"
+    },
+    "grid": {
+      "$ref": "#/$defs/grid_data",
+      "description": "Cell grid (dungeons, arenas, caves, 2D tilemaps)."
+    },
+    "terrain": {
+      "$ref": "#/$defs/height_field",
+      "description": "Terrain."
+    },
+    "voxels": {
+      "$ref": "#/$defs/voxel_data"
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/platform"
+      },
+      "description": "Free-standing platforms (parkour, 2D platformer)."
+    },
+    "cube_world": {
+      "$ref": "#/$defs/cube_world_data"
+    },
+    "graybox": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/gray_box"
+      },
+      "description": "Solid boxes that make up the collidable graybox. Derived from the layout; regenerate rather than hand-edit."
+    },
+    "placements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/placement"
+      }
+    },
+    "encounters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/encounter"
+      }
+    },
+    "puzzles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/puzzle_def"
+      }
+    },
+    "lighting": {
+      "$ref": "#/$defs/lighting_setup"
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "Measured facts about the map (not scores)."
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Automatic design decisions and repairs, in order."
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "boss_attack": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "circle",
+            "cone",
+            "line",
+            "ring"
+          ],
+          "description": "circle (around boss) | cone | line (charge / beam) | ring (safe near the boss)"
+        },
+        "range": {
+          "type": "number"
+        },
+        "size": {
+          "type": "number",
+          "description": "cone: degrees. line: width in metres. ring: inner safe radius."
+        },
+        "telegraph_seconds": {
+          "type": "number"
+        },
+        "active_seconds": {
+          "type": "number"
+        },
+        "damage": {
+          "type": "number"
+        },
+        "recover_seconds": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": true
+    },
+    "camera_profile": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "quarter_view",
+            "top_down",
+            "third_person",
+            "first_person",
+            "side_view"
+          ],
+          "description": "quarter_view | top_down | third_person | first_person | side_view"
+        },
+        "pitch_degrees": {
+          "type": "number"
+        },
+        "yaw_degrees": {
+          "type": "number"
+        },
+        "distance": {
+          "type": "number"
+        },
+        "fov_degrees": {
+          "type": "number"
+        },
+        "collision": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "cube_slot": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "face": {
+          "type": "integer",
+          "description": "0:+Y 1:-Y 2:+X 3:-X 4:+Z 5:-Z"
+        },
+        "u": {
+          "type": "integer"
+        },
+        "v": {
+          "type": "integer"
+        },
+        "biome": {
+          "type": "string"
+        },
+        "sockets": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Paths leaving through each side: +u, +v, -u, -v (1 = path)."
+        },
+        "neighbors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Slot ids across each side; geometry is fixed, content moves."
+        },
+        "linked": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "1 where both sides have a path."
+        },
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "normal": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "has_core_gate": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "cube_world_data": {
+      "type": "object",
+      "properties": {
+        "slots_per_face": {
+          "type": "integer"
+        },
+        "slot_size": {
+          "type": "number"
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cube_slot"
+          }
+        },
+        "moves": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stability": {
+          "type": "number",
+          "description": "Fraction of slot borders whose path sockets match."
+        },
+        "environment_state": {
+          "type": "string"
+        },
+        "core_open": {
+          "type": "boolean"
+        },
+        "core_threshold": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": true
+    },
+    "door_cell": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        },
+        "y": {
+          "type": "integer"
+        },
+        "edge": {
+          "type": "string"
+        },
+        "requires": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "description": "door | locked | secret | gate (closes during an encounter)"
+        }
+      },
+      "additionalProperties": true
+    },
+    "encounter": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "room": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "description": "combat | elite | boss"
+        },
+        "threat_budget": {
+          "type": "number"
+        },
+        "threat": {
+          "type": "number"
+        },
+        "waves": {
+          "type": "integer"
+        },
+        "start_condition": {
+          "type": "string",
+          "description": "room_entered | proximity"
+        },
+        "end_condition": {
+          "type": "string",
+          "description": "all_defeated | boss_defeated"
+        },
+        "locks_doors": {
+          "type": "boolean"
+        },
+        "enemies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Placement ids."
+        },
+        "estimated_seconds": {
+          "type": "number",
+          "description": "Static estimate, not a measurement."
+        },
+        "attacks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/boss_attack"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "generator_info": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "spec_hash": {
+          "type": "string",
+          "description": "Content hash of the resolved spec (seed included)."
+        },
+        "candidate_index": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": true
+    },
+    "graph_edge": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "description": "corridor | door | secret | locked | jump | dash | double_jump | seam"
+        },
+        "requires": {
+          "type": "string",
+          "description": "Item id needed to pass, or null."
+        },
+        "critical": {
+          "type": "boolean"
+        },
+        "loop": {
+          "type": "boolean",
+          "description": "True when added to close a cycle."
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "description": "Centre line in world space."
+        },
+        "length": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": true
+    },
+    "graph_node": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "description": "One of Roles."
+        },
+        "critical": {
+          "type": "boolean"
+        },
+        "depth": {
+          "type": "integer",
+          "description": "Edges from start."
+        },
+        "progress": {
+          "type": "number",
+          "description": "0..1 along the level."
+        },
+        "intensity": {
+          "type": "number",
+          "description": "Target intensity 0..1 from the difficulty curve."
+        },
+        "rect": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "Grid cells, for grid maps."
+        },
+        "center": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "World position of the floor centre."
+        },
+        "area": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "gray_box": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "floor | wall | pillar | platform | stair | door | ceiling | cover"
+        },
+        "center": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "size": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "yaw": {
+          "type": "number"
+        },
+        "room": {
+          "type": "string"
+        },
+        "edge": {
+          "type": "string",
+          "description": "For doors: the graph edge."
+        }
+      },
+      "additionalProperties": true
+    },
+    "grid_data": {
+      "type": "object",
+      "description": "Row-major grid: index = y * width + x. plane \"xz\": y is world Z. plane \"xy\": y is world Y (side view).",
+      "properties": {
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "cell_size": {
+          "type": "number"
+        },
+        "origin": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "World position of the corner of cell (0,0)."
+        },
+        "plane": {
+          "type": "string"
+        },
+        "level_step": {
+          "type": "number",
+          "description": "Metres per unit of Level."
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "CellType"
+        },
+        "room": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Index into graph.nodes, -1 outside rooms."
+        },
+        "level": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Floor level in steps (null = flat)."
+        },
+        "tiles": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Resolved visual tile (index into tile_names), -1 = none."
+        },
+        "tile_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "doors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/door_cell"
+          },
+          "description": "Doorways, with the graph edge they belong to."
+        }
+      },
+      "additionalProperties": true
+    },
+    "height_field": {
+      "type": "object",
+      "description": "Square height field. Sample (x,z) index = z * resolution + x; world = origin + x*spacing.",
+      "properties": {
+        "resolution": {
+          "type": "integer"
+        },
+        "spacing": {
+          "type": "number"
+        },
+        "max_height": {
+          "type": "number"
+        },
+        "water_level": {
+          "type": "number"
+        },
+        "origin": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "heights": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Metres above origin.y, rounded to 1 mm."
+        },
+        "biomes": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Index into biome_names per sample."
+        },
+        "biome_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "trail": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "1 = authored trail."
+        },
+        "river": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "1 = river bed."
+        }
+      },
+      "additionalProperties": true
+    },
+    "layout_graph": {
+      "type": "object",
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/graph_node"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/graph_edge"
+          }
+        },
+        "critical_path": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ids from start to goal."
+        }
+      },
+      "additionalProperties": true
+    },
+    "light_def": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string",
+          "description": "path | landmark | reward | danger | ambient"
+        },
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "color": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "intensity": {
+          "type": "number"
+        },
+        "range": {
+          "type": "number"
+        },
+        "shadows": {
+          "type": "boolean"
+        },
+        "room": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "lighting_setup": {
+      "type": "object",
+      "properties": {
+        "time_of_day": {
+          "type": "string"
+        },
+        "weather": {
+          "type": "string"
+        },
+        "ambient_color": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Linear RGB 0..1."
+        },
+        "sun_color": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "sun_intensity": {
+          "type": "number"
+        },
+        "sun_pitch": {
+          "type": "number"
+        },
+        "sun_yaw": {
+          "type": "number"
+        },
+        "fog_color": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "fog_density": {
+          "type": "number"
+        },
+        "exposure": {
+          "type": "number"
+        },
+        "bloom": {
+          "type": "number"
+        },
+        "vignette": {
+          "type": "number"
+        },
+        "saturation": {
+          "type": "number"
+        },
+        "contrast": {
+          "type": "number"
+        },
+        "lights": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/light_def"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "placement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "description": "One of Kinds."
+        },
+        "type": {
+          "type": "string",
+          "description": "Asset / archetype id, e.g. \"skeleton_melee\", \"pillar_broken\"."
+        },
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "yaw": {
+          "type": "number"
+        },
+        "scale": {
+          "type": "number"
+        },
+        "room": {
+          "type": "string"
+        },
+        "radius": {
+          "type": "number",
+          "description": "Footprint radius in metres; used for collision when Blocks."
+        },
+        "height": {
+          "type": "number"
+        },
+        "blocks": {
+          "type": "boolean"
+        },
+        "ref": {
+          "type": "string",
+          "description": "Encounter, puzzle or item this belongs to."
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Free numeric parameters (reward tier, light range, ...)."
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "platform": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "top": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Centre of the top surface."
+        },
+        "size": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "kind": {
+          "type": "string",
+          "description": "start | static | checkpoint | goal | optional"
+        },
+        "section": {
+          "type": "integer"
+        },
+        "technique": {
+          "type": "string",
+          "description": "jump | double_jump | dash_jump: what the designer intended for reaching it from the previous one."
+        }
+      },
+      "additionalProperties": true
+    },
+    "player_profile": {
+      "type": "object",
+      "description": "What the player character can do. Every size/reach decision in generation and validation derives from this.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "movement_speed": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "acceleration": {
+          "type": "number"
+        },
+        "character_radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3
+        },
+        "character_height": {
+          "type": "number"
+        },
+        "jump_height": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gravity": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Positive magnitude, m/s²."
+        },
+        "air_control": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 = no steering in the air, 1 = full ground speed immediately."
+        },
+        "double_jump": {
+          "type": "boolean"
+        },
+        "double_jump_height": {
+          "type": "number",
+          "description": "Apex gained by the second jump. 0 means \"same as jump_height\"."
+        },
+        "wall_jump": {
+          "type": "boolean"
+        },
+        "dash_distance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "dash_duration": {
+          "type": "number"
+        },
+        "dash_cooldown": {
+          "type": "number"
+        },
+        "dash_in_air": {
+          "type": "boolean"
+        },
+        "dash_invulnerability": {
+          "type": "number",
+          "description": "Invulnerable part of the dash in seconds (0 = none)."
+        },
+        "can_climb": {
+          "type": "boolean"
+        },
+        "max_slope_degrees": {
+          "type": "number"
+        },
+        "step_height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "attack_range": {
+          "type": "number"
+        },
+        "max_health": {
+          "type": "number"
+        },
+        "damage_per_second": {
+          "type": "number"
+        },
+        "reach_safety": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "Fraction of theoretical jump reach that a required jump may use."
+        },
+        "source": {
+          "type": "string",
+          "description": "Where these numbers came from: \"assumed\" or e.g. \"measured:PlayerController.cs\". Copied into reports."
+        }
+      },
+      "additionalProperties": true
+    },
+    "puzzle_action": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "placement": {
+          "type": "string",
+          "description": "Placement the player interacts with."
+        },
+        "require_mask": {
+          "type": "integer",
+          "description": "Allowed when (state & require_mask) == require_value."
+        },
+        "require_value": {
+          "type": "integer"
+        },
+        "set_mask": {
+          "type": "integer"
+        },
+        "clear_mask": {
+          "type": "integer"
+        },
+        "toggle_mask": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": true
+    },
+    "puzzle_def": {
+      "type": "object",
+      "description": "Boolean state machine puzzle: bit i of the state is variable i. Solvable and softlock-free by exhaustive search.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "description": "lever_toggle | sequence | key_chain"
+        },
+        "room": {
+          "type": "string"
+        },
+        "variables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "initial": {
+          "type": "integer"
+        },
+        "goal_mask": {
+          "type": "integer"
+        },
+        "goal_value": {
+          "type": "integer"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/puzzle_action"
+          }
+        },
+        "solution": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Shortest solution found by the solver (action ids)."
+        },
+        "unlocks": {
+          "type": "string",
+          "description": "Reward or edge opened."
+        }
+      },
+      "additionalProperties": true
+    },
+    "voxel_chunk": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        },
+        "y": {
+          "type": "integer"
+        },
+        "z": {
+          "type": "integer"
+        },
+        "rle": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Run-length pairs [count, palette, count, palette, ...] in x, then z, then y order."
+        }
+      },
+      "additionalProperties": true
+    },
+    "voxel_data": {
+      "type": "object",
+      "properties": {
+        "chunk_size": {
+          "type": "integer"
+        },
+        "chunks_x": {
+          "type": "integer"
+        },
+        "chunks_y": {
+          "type": "integer"
+        },
+        "chunks_z": {
+          "type": "integer"
+        },
+        "voxel_size": {
+          "type": "number"
+        },
+        "origin": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "sea_level": {
+          "type": "integer"
+        },
+        "palette": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "palette[0] is always \"air\"."
+        },
+        "chunks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/voxel_chunk"
+          }
+        },
+        "biome_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "column_biome": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Per column, index = z * (chunks_x*chunk_size) + x."
+        },
+        "mesher": {
+          "type": "string",
+          "description": "greedy | marching_cubes | naive: how adapters should mesh it."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

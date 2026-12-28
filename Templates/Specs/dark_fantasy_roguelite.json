@@ -1,0 +1,33 @@
+{
+  "level_name": "Ancient_Dungeon",
+  "map_type": "dungeon",
+  "seed": 15001,
+  "art_style": "stylized_dark_fantasy",
+  "theme": "ancient_ruins",
+  "camera": {
+    "type": "quarter_view"
+  },
+  "player_profile_ref": "fast_dash_melee",
+  "layout": {
+    "room_count": 15,
+    "critical_path_length": 8,
+    "branch_count": 4,
+    "loop_count": 2,
+    "secret_room_count": 1,
+    "boss_room_count": 1,
+    "shop_count": 1,
+    "treasure_room_count": 2,
+    "lock_count": 1,
+    "max_elevation_change": 1.5
+  },
+  "gameplay": {
+    "difficulty": 0.55,
+    "difficulty_curve": "wave",
+    "target_playtime_minutes": 12
+  },
+  "generation": {
+    "candidate_count": 16,
+    "top_k": 3
+  },
+  "design_intent": "다크 판타지 3D 로그라이트 던전. 방 15개 정도, 보스룸, 상점, 비밀방, 보상방. 빠른 대쉬와 근접 전투, 탐험과 전투가 번갈아 나온다."
+}

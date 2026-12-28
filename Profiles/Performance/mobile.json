@@ -1,0 +1,8 @@
+{
+  "max_triangles": 250000,
+  "max_draw_calls": 250,
+  "max_objects": 2000,
+  "max_colliders": 1200,
+  "max_realtime_lights": 8,
+  "max_memory_mb": 350
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldstudio:score_card",
+  "title": "Candidate score card (output)",
+  "type": "object",
+  "properties": {
+    "note": {
+      "type": "string"
+    },
+    "accepted": {
+      "type": "boolean"
+    },
+    "total": {
+      "type": "number",
+      "description": "0..100; 0 when a hard check failed."
+    },
+    "weighted_before_gate": {
+      "type": "number"
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "weights": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

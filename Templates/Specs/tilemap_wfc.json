@@ -1,0 +1,15 @@
+{
+  "level_name": "Overworld_WFC",
+  "map_type": "tilemap_wfc",
+  "dimension": "2D",
+  "seed": 7,
+  "art_style": "stylized_nature",
+  "theme": "overworld",
+  "camera": {
+    "type": "top_down"
+  },
+  "layout": {
+    "width": 48,
+    "height": 48
+  }
+}

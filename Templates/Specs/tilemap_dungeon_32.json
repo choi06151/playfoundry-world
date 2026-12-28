@@ -1,0 +1,28 @@
+{
+  "level_name": "Test_A_Tilemap_Dungeon_32",
+  "map_type": "tilemap_dungeon",
+  "dimension": "2D",
+  "seed": 102,
+  "art_style": "stylized_dark_fantasy",
+  "theme": "catacombs",
+  "camera": {
+    "type": "top_down"
+  },
+  "player_profile_ref": "default",
+  "layout": {
+    "width": 32,
+    "height": 32,
+    "room_count": 5,
+    "corridor_width": 1,
+    "secret_room_count": 0,
+    "treasure_room_count": 1,
+    "shop_count": 0,
+    "boss_room_count": 0,
+    "lock_count": 0,
+    "loop_count": 1,
+    "critical_path_length": 4,
+    "room_min": 4,
+    "room_max": 7
+  },
+  "design_intent": "Small 32x32 tile dungeon that fits one or two screens."
+}

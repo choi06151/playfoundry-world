@@ -1,0 +1,846 @@
+{
+  "id": "overworld",
+  "description": "Island with water, sand, grass and forest. Corner-based tiles: a socket names the terrain at both ends of the edge. Transition masks list the corners of the higher terrain: NE=1, SE=2, SW=4, NW=8.",
+  "tile_size": 1,
+  "overlap": 0,
+  "border_socket": "WW",
+  "connected": true,
+  "guidance": 1,
+  "plateaus": [0.22,0.42,0.62,0.92],
+  "default_width": 56,
+  "default_height": 42,
+  "tiles": [
+    {
+      "name": "water",
+      "weight": 40,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.22,
+      "pattern": [
+        "~"
+      ],
+      "sockets": [
+        "WW",
+        "WW",
+        "WW",
+        "WW"
+      ]
+    },
+    {
+      "name": "water_reeds",
+      "weight": 1.5,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.22,
+      "pattern": [
+        "~"
+      ],
+      "sockets": [
+        "WW",
+        "WW",
+        "WW",
+        "WW"
+      ]
+    },
+    {
+      "name": "sand",
+      "weight": 14,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.42,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "SS",
+        "SS",
+        "SS",
+        "SS"
+      ]
+    },
+    {
+      "name": "sand_shells",
+      "weight": 1,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.42,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "SS",
+        "SS",
+        "SS",
+        "SS"
+      ]
+    },
+    {
+      "name": "grass",
+      "weight": 40,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.62,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GG",
+        "GG",
+        "GG",
+        "GG"
+      ]
+    },
+    {
+      "name": "grass_flowers",
+      "weight": 4,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.62,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GG",
+        "GG",
+        "GG",
+        "GG"
+      ]
+    },
+    {
+      "name": "grass_tufts",
+      "weight": 6,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.62,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GG",
+        "GG",
+        "GG",
+        "GG"
+      ]
+    },
+    {
+      "name": "grass_rock",
+      "weight": 0.5,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.62,
+      "pattern": [
+        "o"
+      ],
+      "sockets": [
+        "GG",
+        "GG",
+        "GG",
+        "GG"
+      ]
+    },
+    {
+      "name": "forest",
+      "weight": 40,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.92,
+      "pattern": [
+        "#"
+      ],
+      "sockets": [
+        "FF",
+        "FF",
+        "FF",
+        "FF"
+      ]
+    },
+    {
+      "name": "forest_tall",
+      "weight": 8,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.92,
+      "pattern": [
+        "#"
+      ],
+      "sockets": [
+        "FF",
+        "FF",
+        "FF",
+        "FF"
+      ]
+    },
+    {
+      "name": "water_sand_1",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.27,
+      "pattern": [
+        "~"
+      ],
+      "sockets": [
+        "WS",
+        "SW",
+        "WW",
+        "WW"
+      ]
+    },
+    {
+      "name": "water_sand_2",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.27,
+      "pattern": [
+        "~"
+      ],
+      "sockets": [
+        "WW",
+        "WS",
+        "WS",
+        "WW"
+      ]
+    },
+    {
+      "name": "water_sand_3",
+      "weight": 4,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.32,
+      "pattern": [
+        "~"
+      ],
+      "sockets": [
+        "WS",
+        "SS",
+        "WS",
+        "WW"
+      ]
+    },
+    {
+      "name": "water_sand_4",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.27,
+      "pattern": [
+        "~"
+      ],
+      "sockets": [
+        "WW",
+        "WW",
+        "SW",
+        "WS"
+      ]
+    },
+    {
+      "name": "water_sand_5",
+      "weight": 0.05,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.32,
+      "pattern": [
+        "~"
+      ],
+      "sockets": [
+        "WS",
+        "SW",
+        "SW",
+        "WS"
+      ]
+    },
+    {
+      "name": "water_sand_6",
+      "weight": 4,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.32,
+      "pattern": [
+        "~"
+      ],
+      "sockets": [
+        "WW",
+        "WS",
+        "SS",
+        "WS"
+      ]
+    },
+    {
+      "name": "water_sand_7",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.37,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "WS",
+        "SS",
+        "SS",
+        "WS"
+      ]
+    },
+    {
+      "name": "water_sand_8",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.27,
+      "pattern": [
+        "~"
+      ],
+      "sockets": [
+        "SW",
+        "WW",
+        "WW",
+        "SW"
+      ]
+    },
+    {
+      "name": "water_sand_9",
+      "weight": 4,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.32,
+      "pattern": [
+        "~"
+      ],
+      "sockets": [
+        "SS",
+        "SW",
+        "WW",
+        "SW"
+      ]
+    },
+    {
+      "name": "water_sand_10",
+      "weight": 0.05,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.32,
+      "pattern": [
+        "~"
+      ],
+      "sockets": [
+        "SW",
+        "WS",
+        "WS",
+        "SW"
+      ]
+    },
+    {
+      "name": "water_sand_11",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.37,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "SS",
+        "SS",
+        "WS",
+        "SW"
+      ]
+    },
+    {
+      "name": "water_sand_12",
+      "weight": 4,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.32,
+      "pattern": [
+        "~"
+      ],
+      "sockets": [
+        "SW",
+        "WW",
+        "SW",
+        "SS"
+      ]
+    },
+    {
+      "name": "water_sand_13",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.37,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "SS",
+        "SW",
+        "SW",
+        "SS"
+      ]
+    },
+    {
+      "name": "water_sand_14",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.37,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "SW",
+        "WS",
+        "SS",
+        "SS"
+      ]
+    },
+    {
+      "name": "sand_grass_1",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.47,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "SG",
+        "GS",
+        "SS",
+        "SS"
+      ]
+    },
+    {
+      "name": "sand_grass_2",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.47,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "SS",
+        "SG",
+        "SG",
+        "SS"
+      ]
+    },
+    {
+      "name": "sand_grass_3",
+      "weight": 4,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.52,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "SG",
+        "GG",
+        "SG",
+        "SS"
+      ]
+    },
+    {
+      "name": "sand_grass_4",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.47,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "SS",
+        "SS",
+        "GS",
+        "SG"
+      ]
+    },
+    {
+      "name": "sand_grass_5",
+      "weight": 0.05,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.52,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "SG",
+        "GS",
+        "GS",
+        "SG"
+      ]
+    },
+    {
+      "name": "sand_grass_6",
+      "weight": 4,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.52,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "SS",
+        "SG",
+        "GG",
+        "SG"
+      ]
+    },
+    {
+      "name": "sand_grass_7",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.57,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "SG",
+        "GG",
+        "GG",
+        "SG"
+      ]
+    },
+    {
+      "name": "sand_grass_8",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.47,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GS",
+        "SS",
+        "SS",
+        "GS"
+      ]
+    },
+    {
+      "name": "sand_grass_9",
+      "weight": 4,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.52,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GG",
+        "GS",
+        "SS",
+        "GS"
+      ]
+    },
+    {
+      "name": "sand_grass_10",
+      "weight": 0.05,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.52,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GS",
+        "SG",
+        "SG",
+        "GS"
+      ]
+    },
+    {
+      "name": "sand_grass_11",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.57,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GG",
+        "GG",
+        "SG",
+        "GS"
+      ]
+    },
+    {
+      "name": "sand_grass_12",
+      "weight": 4,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.52,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GS",
+        "SS",
+        "GS",
+        "GG"
+      ]
+    },
+    {
+      "name": "sand_grass_13",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.57,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GG",
+        "GS",
+        "GS",
+        "GG"
+      ]
+    },
+    {
+      "name": "sand_grass_14",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.57,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GS",
+        "SG",
+        "GG",
+        "GG"
+      ]
+    },
+    {
+      "name": "grass_forest_1",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.695,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GF",
+        "FG",
+        "GG",
+        "GG"
+      ]
+    },
+    {
+      "name": "grass_forest_2",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.695,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GG",
+        "GF",
+        "GF",
+        "GG"
+      ]
+    },
+    {
+      "name": "grass_forest_3",
+      "weight": 4,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.77,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GF",
+        "FF",
+        "GF",
+        "GG"
+      ]
+    },
+    {
+      "name": "grass_forest_4",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.695,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GG",
+        "GG",
+        "FG",
+        "GF"
+      ]
+    },
+    {
+      "name": "grass_forest_5",
+      "weight": 0.05,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.77,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GF",
+        "FG",
+        "FG",
+        "GF"
+      ]
+    },
+    {
+      "name": "grass_forest_6",
+      "weight": 4,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.77,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "GG",
+        "GF",
+        "FF",
+        "GF"
+      ]
+    },
+    {
+      "name": "grass_forest_7",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.845,
+      "pattern": [
+        "#"
+      ],
+      "sockets": [
+        "GF",
+        "FF",
+        "FF",
+        "GF"
+      ]
+    },
+    {
+      "name": "grass_forest_8",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.695,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "FG",
+        "GG",
+        "GG",
+        "FG"
+      ]
+    },
+    {
+      "name": "grass_forest_9",
+      "weight": 4,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.77,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "FF",
+        "FG",
+        "GG",
+        "FG"
+      ]
+    },
+    {
+      "name": "grass_forest_10",
+      "weight": 0.05,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.77,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "FG",
+        "GF",
+        "GF",
+        "FG"
+      ]
+    },
+    {
+      "name": "grass_forest_11",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.845,
+      "pattern": [
+        "#"
+      ],
+      "sockets": [
+        "FF",
+        "FF",
+        "GF",
+        "FG"
+      ]
+    },
+    {
+      "name": "grass_forest_12",
+      "weight": 4,
+      "rotate": false,
+      "kind": "open",
+      "elevation": 0.77,
+      "pattern": [
+        "."
+      ],
+      "sockets": [
+        "FG",
+        "GG",
+        "FG",
+        "FF"
+      ]
+    },
+    {
+      "name": "grass_forest_13",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.845,
+      "pattern": [
+        "#"
+      ],
+      "sockets": [
+        "FF",
+        "FG",
+        "FG",
+        "FF"
+      ]
+    },
+    {
+      "name": "grass_forest_14",
+      "weight": 0.8,
+      "rotate": false,
+      "kind": "solid",
+      "elevation": 0.845,
+      "pattern": [
+        "#"
+      ],
+      "sockets": [
+        "FG",
+        "GF",
+        "FF",
+        "FF"
+      ]
+    }
+  ]
+}

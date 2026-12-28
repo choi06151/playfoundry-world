@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldstudio:asset_request",
+  "title": "Request for a missing asset (output)",
+  "type": "object",
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "style": {
+      "type": "string"
+    },
+    "theme": {
+      "type": "string"
+    },
+    "radius_m": {
+      "type": "number"
+    },
+    "height_m": {
+      "type": "number"
+    },
+    "blocks_movement": {
+      "type": "boolean"
+    },
+    "count": {
+      "type": "integer"
+    },
+    "max_triangles": {
+      "type": "integer"
+    },
+    "fallback": {
+      "type": "string"
+    },
+    "requested_by": {
+      "type": "string"
+    },
+    "result": {
+      "type": "string"
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

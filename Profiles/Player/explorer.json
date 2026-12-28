@@ -1,0 +1,7 @@
+{
+  "name": "explorer",
+  "source": "assumed",
+  "movement_speed": 5,
+  "jump_height": 1.3,
+  "max_slope_degrees": 42
+}

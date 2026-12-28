@@ -1,0 +1,8 @@
+{
+  "name": "voxel_walker",
+  "source": "assumed",
+  "movement_speed": 4.5,
+  "jump_height": 1.25,
+  "step_height": 0.5,
+  "character_radius": 0.3
+}

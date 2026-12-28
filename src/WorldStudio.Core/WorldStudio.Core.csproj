@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles the very same sources that ship to Unity as com.worldstudio.core. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Deterministic>true</Deterministic>
+    <Optimize>true</Optimize>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Version>0.1.0</Version>
+    <NoWarn>$(NoWarn);CS1591;CS1573;CS1572;CS1587</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Packages/com.worldstudio.core/Runtime/**/*.cs" />
+    <Reference Include="DeBroglie"><HintPath>../../Packages/com.worldstudio.core/Runtime/Plugins/DeBroglie/DeBroglie.dll</HintPath></Reference>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>

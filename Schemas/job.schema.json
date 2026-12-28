@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldstudio:job",
+  "title": "Job state (output)",
+  "type": "object",
+  "properties": {
+    "job_id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled",
+        "interrupted"
+      ]
+    },
+    "stage": {
+      "type": "string"
+    },
+    "progress": {
+      "type": "number"
+    },
+    "attempt": {
+      "type": "integer"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "started_at": {
+      "type": "string"
+    },
+    "finished_at": {
+      "type": "string"
+    },
+    "pid": {
+      "type": "integer"
+    },
+    "pid_started_at": {
+      "type": "string"
+    },
+    "request": {},
+    "result": {},
+    "error": {
+      "type": "string"
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

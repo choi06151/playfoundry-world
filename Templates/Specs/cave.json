@@ -1,0 +1,14 @@
+{
+  "level_name": "Cave",
+  "map_type": "cave",
+  "seed": 11,
+  "art_style": "stylized_dark_fantasy",
+  "theme": "cave",
+  "camera": {
+    "type": "quarter_view"
+  },
+  "layout": {
+    "width": 72,
+    "height": 72
+  }
+}

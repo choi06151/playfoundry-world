@@ -1,0 +1,14 @@
+{
+  "name": "WorldStudio.Unity.Editor",
+  "rootNamespace": "WorldStudio.UnityAdapter.EditorTools",
+  "references": ["WorldStudio.Core", "WorldStudio.Unity", "Unity.AI.Navigation", "Unity.2D.Tilemap.Extras", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

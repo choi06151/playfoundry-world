@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldstudio:style_profile",
+  "title": "Art style profile (input)",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Words matched against art_style and theme."
+    },
+    "props": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/prop_rule"
+      }
+    },
+    "vignettes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vignette"
+      }
+    },
+    "landmark_prop": {
+      "type": "string"
+    },
+    "props_per100m2": {
+      "type": "number",
+      "description": "Props per 100 m² of room floor at density 1."
+    },
+    "time_of_day": {
+      "type": "string"
+    },
+    "weather": {
+      "type": "string"
+    },
+    "ambient": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "sun": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "sun_intensity": {
+      "type": "number"
+    },
+    "fog": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "fog_density": {
+      "type": "number"
+    },
+    "path_light": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "reward_light": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "danger_light": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "landmark_light": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "exposure": {
+      "type": "number"
+    },
+    "bloom": {
+      "type": "number"
+    },
+    "vignette": {
+      "type": "number"
+    },
+    "saturation": {
+      "type": "number"
+    },
+    "contrast": {
+      "type": "number"
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      },
+      "description": "Material tints for adapters: floor, wall, pillar, trim, accent (linear RGB)."
+    },
+    "path_light_prop": {
+      "type": "string"
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "prop_rule": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "anchor": {
+          "type": "string",
+          "description": "wall | corner | floor | center"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Roles it may appear in; null = any."
+        },
+        "weight": {
+          "type": "number"
+        },
+        "radius": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "blocks": {
+          "type": "boolean"
+        },
+        "scale_min": {
+          "type": "number"
+        },
+        "scale_max": {
+          "type": "number"
+        },
+        "min_spacing": {
+          "type": "number",
+          "description": "Metres to the next prop of the same type."
+        },
+        "kind": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "vignette": {
+      "type": "object",
+      "description": "A small staged scene that tells the player something: one focus prop with satellites around it.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "focus": {
+          "type": "string"
+        },
+        "focus_radius": {
+          "type": "number"
+        },
+        "focus_height": {
+          "type": "number"
+        },
+        "satellites": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "story": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

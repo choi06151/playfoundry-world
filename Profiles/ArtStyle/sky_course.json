@@ -1,0 +1,39 @@
+{
+  "id": "sky_course",
+  "keywords": [
+    "parkour",
+    "sky",
+    "abstract",
+    "neon",
+    "course",
+    "cube"
+  ],
+  "props": [],
+  "vignettes": [],
+  "landmark_prop": "statue",
+  "props_per100m2": 7,
+  "time_of_day": "dusk",
+  "weather": "clear",
+  "ambient": [0.4,0.42,0.55],
+  "sun": [1,0.8,0.62],
+  "sun_intensity": 1.2,
+  "fog": [0.55,0.5,0.66],
+  "fog_density": 0.003,
+  "path_light": [1,0.62,0.28],
+  "reward_light": [1,0.85,0.45],
+  "danger_light": [1,0.2,0.12],
+  "landmark_light": [0.45,0.7,1],
+  "exposure": 0,
+  "bloom": 0.5,
+  "vignette": 0.12,
+  "saturation": 12,
+  "contrast": 5,
+  "palette": {
+    "floor": [0.55,0.56,0.62],
+    "wall": [0.4,0.42,0.52],
+    "pillar": [0.45,0.47,0.58],
+    "trim": [0.95,0.65,0.25],
+    "accent": [0.2,0.75,0.85]
+  },
+  "path_light_prop": "torch_wall"
+}

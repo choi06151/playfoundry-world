@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldstudio:player_profile",
+  "title": "Player ability profile (input)",
+  "type": "object",
+  "description": "What the player character can do. Every size/reach decision in generation and validation derives from this.",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "movement_speed": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "acceleration": {
+      "type": "number"
+    },
+    "character_radius": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 3
+    },
+    "character_height": {
+      "type": "number"
+    },
+    "jump_height": {
+      "type": "number",
+      "minimum": 0
+    },
+    "gravity": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Positive magnitude, m/s²."
+    },
+    "air_control": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "0 = no steering in the air, 1 = full ground speed immediately."
+    },
+    "double_jump": {
+      "type": "boolean"
+    },
+    "double_jump_height": {
+      "type": "number",
+      "description": "Apex gained by the second jump. 0 means \"same as jump_height\"."
+    },
+    "wall_jump": {
+      "type": "boolean"
+    },
+    "dash_distance": {
+      "type": "number",
+      "minimum": 0
+    },
+    "dash_duration": {
+      "type": "number"
+    },
+    "dash_cooldown": {
+      "type": "number"
+    },
+    "dash_in_air": {
+      "type": "boolean"
+    },
+    "dash_invulnerability": {
+      "type": "number",
+      "description": "Invulnerable part of the dash in seconds (0 = none)."
+    },
+    "can_climb": {
+      "type": "boolean"
+    },
+    "max_slope_degrees": {
+      "type": "number"
+    },
+    "step_height": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "attack_range": {
+      "type": "number"
+    },
+    "max_health": {
+      "type": "number"
+    },
+    "damage_per_second": {
+      "type": "number"
+    },
+    "reach_safety": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "description": "Fraction of theoretical jump reach that a required jump may use."
+    },
+    "source": {
+      "type": "string",
+      "description": "Where these numbers came from: \"assumed\" or e.g. \"measured:PlayerController.cs\". Copied into reports."
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

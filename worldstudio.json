@@ -1,0 +1,35 @@
+{
+  "paths": {
+    "workspace": "Workspace",
+    "output": "Output",
+    "logs": "Logs",
+    "profiles": "Profiles",
+    "templates": "Templates",
+    "schemas": "Schemas"
+  },
+  "tools": {
+    "blender": null,
+    "unreal": null
+  },
+  "unity": {
+    "editor": null,
+    "project": "UnityTestProject",
+    "timeout_minutes": 20
+  },
+  "unreal": {
+    "project": null
+  },
+  "jobs": {
+    "max_attempts": 5
+  },
+  "adapters": {
+    "art_studio": {
+      "root": null
+    },
+    "research_lab": {
+      "root": null,
+      "profiles": "player_profiles"
+    },
+    "event_log": null
+  }
+}

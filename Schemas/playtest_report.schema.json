@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldstudio:playtest_report",
+  "title": "Automated playtest report (output)",
+  "type": "object",
+  "properties": {
+    "report_version": {
+      "type": "string"
+    },
+    "map_hash": {
+      "type": "string"
+    },
+    "level_name": {
+      "type": "string"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "player_source": {
+      "type": "string"
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/playtest_run"
+      }
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "playtest_run": {
+      "type": "object",
+      "properties": {
+        "bot": {
+          "type": "string",
+          "description": "goal_runner | completionist | stress | combat | course | cube_solver"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "success": {
+          "type": "boolean"
+        },
+        "evidence": {
+          "type": "string"
+        },
+        "seconds": {
+          "type": "number"
+        },
+        "distance": {
+          "type": "number"
+        },
+        "stuck_events": {
+          "type": "integer"
+        },
+        "dashes": {
+          "type": "integer"
+        },
+        "jumps": {
+          "type": "integer"
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "log": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Timestamped log: \"12.4 enter room_03\"."
+        },
+        "trace": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "description": "Position about every half second, for drawing and heatmaps."
+        },
+        "failure": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

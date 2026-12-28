@@ -1,0 +1,15 @@
+{
+  "level_name": "Test_G_Cube_World",
+  "map_type": "cube_world",
+  "seed": 99,
+  "art_style": "abstract_sky",
+  "theme": "cube",
+  "camera": {
+    "type": "third_person"
+  },
+  "cube_world": {
+    "slots_per_face": 3,
+    "slot_size": 16,
+    "scramble_moves": 4
+  }
+}

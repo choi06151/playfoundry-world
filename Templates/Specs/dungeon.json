@@ -1,0 +1,29 @@
+{
+  "level_name": "Test_B_Roguelite_Dungeon",
+  "map_type": "dungeon",
+  "seed": 2024,
+  "art_style": "stylized_dark_fantasy",
+  "theme": "ancient_ruins",
+  "camera": {
+    "type": "quarter_view"
+  },
+  "player_profile_ref": "fast_dash_melee",
+  "layout": {
+    "room_count": 15,
+    "critical_path_length": 8,
+    "branch_count": 4,
+    "loop_count": 2,
+    "secret_room_count": 1,
+    "boss_room_count": 1,
+    "shop_count": 1,
+    "treasure_room_count": 1,
+    "lock_count": 1,
+    "max_elevation_change": 1.5
+  },
+  "gameplay": {
+    "difficulty": 0.5,
+    "difficulty_curve": "wave",
+    "target_playtime_minutes": 12
+  },
+  "design_intent": "Exploration and combat alternate; the boss waits behind a locked door."
+}

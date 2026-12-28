@@ -1,0 +1,10 @@
+{
+  "name": "platformer_2d",
+  "source": "assumed",
+  "movement_speed": 6,
+  "jump_height": 2.6,
+  "gravity": 30,
+  "character_height": 1.4,
+  "character_radius": 0.35,
+  "double_jump": true
+}

@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldstudio:qa_report",
+  "title": "QA report (output)",
+  "type": "object",
+  "properties": {
+    "report_version": {
+      "type": "string"
+    },
+    "map_hash": {
+      "type": "string"
+    },
+    "level_name": {
+      "type": "string"
+    },
+    "map_type": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "hard_failures": {
+      "type": "integer"
+    },
+    "warnings": {
+      "type": "integer"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/qa_check"
+      }
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "qa_check": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "description": "structural | navigation | gameplay | visual | performance"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "warn",
+            "fail",
+            "unknown"
+          ],
+          "description": "pass | warn | fail | unknown"
+        },
+        "hard": {
+          "type": "boolean",
+          "description": "A failed hard check rejects the map whatever its score."
+        },
+        "value": {
+          "type": "number"
+        },
+        "threshold": {
+          "type": "string",
+          "description": "Human-readable rule, e.g. \">= 0.9\"."
+        },
+        "evidence": {
+          "type": "string",
+          "enum": [
+            "computed",
+            "static_estimate",
+            "simulation",
+            "engine_measured"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "subjects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ids of rooms, placements or edges involved."
+        },
+        "location": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "repair": {
+          "type": "string",
+          "description": "Name of the automatic repair to try, or null when only regeneration helps."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

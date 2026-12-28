@@ -1,0 +1,14 @@
+{
+  "name": "WorldStudio.Unity",
+  "rootNamespace": "WorldStudio.UnityAdapter",
+  "references": ["WorldStudio.Core", "Unity.AI.Navigation", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [{ "name": "com.unity.modules.audio", "expression": "", "define": "WORLDSTUDIO_AUDIO" }],
+  "noEngineReferences": false
+}

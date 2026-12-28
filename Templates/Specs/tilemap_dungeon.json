@@ -1,0 +1,25 @@
+{
+  "level_name": "Test_A_Tilemap_Dungeon",
+  "map_type": "tilemap_dungeon",
+  "dimension": "2D",
+  "seed": 101,
+  "art_style": "stylized_dark_fantasy",
+  "theme": "catacombs",
+  "camera": {
+    "type": "top_down"
+  },
+  "player_profile_ref": "default",
+  "layout": {
+    "width": 64,
+    "height": 64,
+    "room_count": 10,
+    "corridor_width": 2,
+    "secret_room_count": 1,
+    "treasure_room_count": 1,
+    "shop_count": 0,
+    "boss_room_count": 0,
+    "lock_count": 0,
+    "loop_count": 2
+  },
+  "design_intent": "Readable 64x64 tile dungeon: rooms, corridors, one secret."
+}

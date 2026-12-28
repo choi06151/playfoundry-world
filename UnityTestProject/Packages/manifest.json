@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "com.unity.2d.tilemap.extras": "6.0.2",
+    "com.unity.ai.navigation": "2.0.14",
+    "com.unity.nuget.newtonsoft-json": "3.2.2",
+    "com.unity.render-pipelines.universal": "17.3.0",
+    "com.unity.test-framework": "1.6.0",
+    "com.worldstudio.core": "file:../../Packages/com.worldstudio.core",
+    "com.worldstudio.unity": "file:../../Adapters/Unity/com.worldstudio.unity"
+  },
+  "testables": ["com.worldstudio.unity"]
+}

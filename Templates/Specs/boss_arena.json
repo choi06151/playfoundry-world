@@ -1,0 +1,17 @@
+{
+  "level_name": "Test_C_Cathedral_Boss",
+  "map_type": "boss_arena",
+  "seed": 33,
+  "art_style": "stylized_dark_fantasy",
+  "theme": "ruined_cathedral",
+  "camera": {
+    "type": "quarter_view"
+  },
+  "player_profile_ref": "fast_dash_melee",
+  "arena": {
+    "shape": "cathedral",
+    "pillar_count": 8,
+    "boss_radius": 1.6
+  },
+  "design_intent": "Ruined ancient cathedral. Fast dash combat; every attack can be dodged from anywhere."
+}

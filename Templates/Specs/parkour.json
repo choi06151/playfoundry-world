@@ -1,0 +1,16 @@
+{
+  "level_name": "Test_F_Parkour",
+  "map_type": "parkour",
+  "seed": 66,
+  "art_style": "abstract_sky",
+  "theme": "sky",
+  "camera": {
+    "type": "third_person"
+  },
+  "player_profile_ref": "parkour_runner",
+  "parkour": {
+    "section_count": 5,
+    "platforms_per_section": 6
+  },
+  "design_intent": "Teach jump, then double jump, then dash; difficulty rises, a checkpoint per section."
+}

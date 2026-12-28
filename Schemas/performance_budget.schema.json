@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldstudio:performance_budget",
+  "title": "Performance budget (input)",
+  "type": "object",
+  "properties": {
+    "max_triangles": {
+      "type": "integer"
+    },
+    "max_draw_calls": {
+      "type": "integer"
+    },
+    "max_objects": {
+      "type": "integer"
+    },
+    "max_colliders": {
+      "type": "integer"
+    },
+    "max_realtime_lights": {
+      "type": "integer"
+    },
+    "max_memory_mb": {
+      "type": "number"
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

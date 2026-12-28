@@ -1,0 +1,330 @@
+{
+  "schema": "worldstudio/manifest@1",
+  "id": "ai-world-level-design-studio",
+  "name": "AI World & Level Design Studio",
+  "version": "0.1.0",
+  "api_version": "1",
+  "description": "Turns a level specification or a short brief into a seed-reproducible, QA-checked map (dungeon, tilemap, arena, parkour, voxel, terrain, cube world) and exports it to game engines.",
+  "standalone": true,
+  "requires_other_studios": false,
+  "license": "see README",
+  "root_discovery": [
+    "--root",
+    "WORLDSTUDIO_HOME",
+    "nearest parent folder that contains STUDIO_MANIFEST.json"
+  ],
+  "configuration": {
+    "defaults": "worldstudio.json",
+    "local": "worldstudio.local.json",
+    "environment": "WORLDSTUDIO_<SECTION>_<KEY>"
+  },
+  "setup": {
+    "requires": [
+      ".NET SDK 10"
+    ],
+    "optional": [
+      "Unity 6000.3 (URP)",
+      "Blender 4.2+",
+      "Unreal Engine 5.x",
+      "Claude Code CLI"
+    ],
+    "build": "dotnet build src/WorldStudio.Cli",
+    "check": "dotnet run --project src/WorldStudio.Cli -- doctor",
+    "test": "bash Tests/run.sh"
+  },
+  "interfaces": {
+    "cli": {
+      "command": "dotnet run --project src/WorldStudio.Cli --",
+      "built_command": "src/WorldStudio.Cli/bin/Debug/net10.0/worldstudio",
+      "json_flag": "--json",
+      "exit_codes": {
+        "0": "ok",
+        "1": "finished, but the result is not acceptable",
+        "2": "bad input or configuration",
+        "3": "cancelled"
+      },
+      "commands": {
+        "doctor": {
+          "description": "Check tools, folders and optional integrations",
+          "writes": "nothing"
+        },
+        "spec": {
+          "description": "Draft a level_spec from a text brief",
+          "writes": "file given by --out"
+        },
+        "validate-spec": {
+          "description": "Check a level_spec",
+          "writes": "nothing"
+        },
+        "generate": {
+          "description": "Full pipeline; --detach returns a job",
+          "writes": "Output/<name>"
+        },
+        "graybox": {
+          "description": "Structure and gameplay without art",
+          "writes": "Output/<name>_Graybox"
+        },
+        "evaluate": {
+          "description": "Run QA and scoring",
+          "writes": "nothing"
+        },
+        "playtest": {
+          "description": "Run the simulated bots",
+          "writes": "nothing"
+        },
+        "decorate": {
+          "description": "Redo the decoration of a map",
+          "writes": "new artifact"
+        },
+        "repair": {
+          "description": "Fix failed checks",
+          "writes": "new artifact"
+        },
+        "compare": {
+          "description": "Rank maps of a folder",
+          "writes": "comparison.html"
+        },
+        "preview": {
+          "description": "Draw a map",
+          "writes": "PNG"
+        },
+        "export": {
+          "description": "Unity, Unreal or Blender output",
+          "writes": "engine project and artifact"
+        },
+        "requests": {
+          "description": "List the assets a map needs",
+          "writes": "nothing, or the configured asset source with --submit"
+        },
+        "jobs": {
+          "description": "list, status, cancel, retry, resume",
+          "writes": "Workspace/Jobs"
+        },
+        "agents": {
+          "description": "run, status, roles",
+          "writes": "Workspace/Runs and Output"
+        },
+        "algo": {
+          "description": "Run one algorithm alone",
+          "writes": "Workspace/Lab"
+        },
+        "list": {
+          "description": "artifacts, templates, profiles, generators",
+          "writes": "nothing"
+        },
+        "schemas": {
+          "description": "Print or write the JSON Schemas",
+          "writes": "Schemas with --write"
+        },
+        "manifest": {
+          "description": "Print this file",
+          "writes": "nothing"
+        },
+        "mcp": {
+          "description": "Start the MCP server",
+          "writes": "depends on --mode"
+        }
+      }
+    },
+    "mcp": {
+      "transport": "stdio",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "src/WorldStudio.Cli",
+        "--",
+        "mcp",
+        "--mode",
+        "generate"
+      ],
+      "modes": {
+        "readonly": [
+          "create_level_spec",
+          "get_schema",
+          "list_studio",
+          "validate_map",
+          "evaluate_map",
+          "run_playtest",
+          "compare_map_candidates",
+          "get_map_preview",
+          "get_qa_report",
+          "get_generation_job_status"
+        ],
+        "generate": [
+          "everything in readonly",
+          "generate_graybox",
+          "generate_map",
+          "generate_dungeon",
+          "generate_tilemap",
+          "generate_voxel_world",
+          "generate_terrain",
+          "place_assets",
+          "place_encounters",
+          "repair_map",
+          "control_job"
+        ],
+        "full": [
+          "everything in generate",
+          "export_unity_scene"
+        ]
+      }
+    },
+    "library": {
+      "dotnet": "src/WorldStudio.Core",
+      "unity_package": "Packages/com.worldstudio.core",
+      "unity_adapter": "Adapters/Unity/com.worldstudio.unity",
+      "entry_points": [
+        "WorldStudio.Core.StudioPipeline.Run",
+        "WorldStudio.Cli.StudioApi"
+      ]
+    }
+  },
+  "schemas": {
+    "artifact_manifest": "Schemas/artifact_manifest.schema.json",
+    "asset_catalog": "Schemas/asset_catalog.schema.json",
+    "asset_request": "Schemas/asset_request.schema.json",
+    "job": "Schemas/job.schema.json",
+    "level_spec": "Schemas/level_spec.schema.json",
+    "map_data": "Schemas/map_data.schema.json",
+    "performance_budget": "Schemas/performance_budget.schema.json",
+    "player_profile": "Schemas/player_profile.schema.json",
+    "playtest_report": "Schemas/playtest_report.schema.json",
+    "qa_report": "Schemas/qa_report.schema.json",
+    "score_card": "Schemas/score_card.schema.json",
+    "style_profile": "Schemas/style_profile.schema.json"
+  },
+  "inputs": [
+    {
+      "kind": "level_spec",
+      "schema": "level_spec",
+      "example": "Templates/Specs/dark_fantasy_roguelite.json"
+    },
+    {
+      "kind": "text_brief",
+      "languages": [
+        "ko",
+        "en"
+      ],
+      "note": "keyword reader; assumptions are listed"
+    },
+    {
+      "kind": "asset_catalog",
+      "schema": "asset_catalog",
+      "optional": true
+    },
+    {
+      "kind": "player_profile",
+      "schema": "player_profile",
+      "optional": true
+    }
+  ],
+  "outputs": [
+    {
+      "kind": "artifact",
+      "schema": "artifact_manifest",
+      "location": "Output/<name>/artifact.json"
+    },
+    {
+      "kind": "map_data",
+      "schema": "map_data",
+      "location": "Source/map_data.json"
+    },
+    {
+      "kind": "qa",
+      "schema": "qa_report",
+      "location": "QA/*.json"
+    },
+    {
+      "kind": "playtest",
+      "schema": "playtest_report"
+    },
+    {
+      "kind": "unity_scene",
+      "location": "Scenes/<name>.unitypackage",
+      "optional": true
+    },
+    {
+      "kind": "glb",
+      "location": "Environment/<name>.glb",
+      "optional": true
+    },
+    {
+      "kind": "asset_requests",
+      "schema": "asset_request",
+      "optional": true
+    }
+  ],
+  "capabilities": {
+    "map_types": [
+      "dungeon",
+      "tilemap_dungeon",
+      "tilemap_wfc",
+      "platformer_2d",
+      "cave",
+      "combat_arena",
+      "boss_arena",
+      "parkour",
+      "voxel_world",
+      "natural_terrain",
+      "cube_world"
+    ],
+    "generation_modes": [
+      "procedural",
+      "ai_directed",
+      "hybrid"
+    ],
+    "engines": {
+      "unity": "scene, prefabs, NavMesh, runtime generation",
+      "unreal": "graybox levels without terrain, voxels, tilemaps or NavMesh",
+      "blender": "GLB without voxel and cube worlds"
+    },
+    "not_implemented": [
+      "village",
+      "city",
+      "open world",
+      "multiplayer arena"
+    ]
+  },
+  "jobs": {
+    "schema": "job",
+    "store": "Workspace/Jobs",
+    "states": [
+      "queued",
+      "running",
+      "succeeded",
+      "failed",
+      "cancelled",
+      "interrupted"
+    ],
+    "supports": [
+      "status",
+      "cancel",
+      "retry",
+      "resume"
+    ]
+  },
+  "artifacts": {
+    "schema": "artifact_manifest",
+    "store": "Output",
+    "records": [
+      "artifact_id",
+      "version",
+      "created_at",
+      "files with sha256",
+      "generation settings",
+      "seed",
+      "qa_status",
+      "score"
+    ]
+  },
+  "extension_points": {
+    "asset_source": "IAssetSource",
+    "research_source": "IResearchSource",
+    "event_sink": "IStudioCoreSink",
+    "map_generator": "IMapGenerator",
+    "agent_runner": "IAgentRunner",
+    "guide": "Docs/Integration/AdapterGuide.md"
+  },
+  "external_dependencies": "Docs/Integration/ExternalDependencies.md"
+}

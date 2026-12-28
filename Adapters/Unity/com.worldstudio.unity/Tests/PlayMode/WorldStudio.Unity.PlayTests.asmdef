@@ -1,0 +1,14 @@
+{
+  "name": "WorldStudio.Unity.PlayTests",
+  "rootNamespace": "WorldStudio.UnityAdapter.Tests",
+  "references": ["WorldStudio.Core", "WorldStudio.Unity", "Unity.AI.Navigation", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

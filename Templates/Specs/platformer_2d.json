@@ -1,0 +1,15 @@
+{
+  "level_name": "Side_Scroller",
+  "map_type": "platformer_2d",
+  "dimension": "2D",
+  "seed": 5,
+  "art_style": "stylized_forest",
+  "theme": "forest_ruins",
+  "camera": {
+    "type": "side_view"
+  },
+  "player_profile_ref": "platformer_2d",
+  "tilemap": {
+    "sections": 6
+  }
+}

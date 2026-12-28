@@ -1,0 +1,9 @@
+{
+  "name": "com.worldstudio.core",
+  "version": "0.1.0",
+  "displayName": "World Studio Core",
+  "description": "Engine-independent, deterministic level generation, validation and playtest library. No UnityEngine reference.",
+  "unity": "6000.0",
+  "dependencies": { "com.unity.nuget.newtonsoft-json": "3.2.1" },
+  "license": "UNLICENSED"
+}

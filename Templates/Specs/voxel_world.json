@@ -1,0 +1,26 @@
+{
+  "level_name": "Test_D_Voxel_World",
+  "map_type": "voxel_world",
+  "seed": 77,
+  "art_style": "stylized_nature",
+  "theme": "voxel",
+  "camera": {
+    "type": "third_person"
+  },
+  "player_profile_ref": "voxel_walker",
+  "voxel": {
+    "chunk_size": 16,
+    "chunks_x": 8,
+    "chunks_y": 4,
+    "chunks_z": 8,
+    "biomes": [
+      "forest",
+      "plains",
+      "snow"
+    ]
+  },
+  "generation": {
+    "candidate_count": 4,
+    "top_k": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "level_name": "Test_E_Mountain_River",
+  "map_type": "natural_terrain",
+  "seed": 55,
+  "art_style": "stylized_nature",
+  "theme": "mountain_valley",
+  "camera": {
+    "type": "third_person"
+  },
+  "player_profile_ref": "explorer",
+  "terrain": {
+    "preset": "mountain_river",
+    "resolution": 257,
+    "size_meters": 256
+  },
+  "environment": {
+    "time_of_day": "dusk",
+    "weather": "mist"
+  },
+  "generation": {
+    "candidate_count": 3,
+    "top_k": 1
+  }
+}

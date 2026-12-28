@@ -1,0 +1,11 @@
+# Blender 어댑터
+
+Blender 5.2.3에서 화면 없이 실행해 확인했다. 모든 스크립트는 `blender --background --factory-startup --python-exit-code 1 --python <스크립트> -- <인자>`로 실행한다.
+
+| 스크립트 | 인자 | 결과 |
+|---|---|---|
+| `map_to_glb.py` | `map_data.json out.glb [preview.png]` | 구조, 지형, 배치물 상자를 담은 GLB. `worldstudio export --engine blender`가 부른다 |
+| `modular_kit.py` | `출력폴더 [seed] [벽높이]` | 모듈 조각과 소품의 GLB·FBX, `asset_catalog.json` |
+| `scatter_nodes.py` | `out.blend [최소거리] [밀도] [seed]` | 값을 계속 바꿀 수 있는 Geometry Nodes 흩뿌리기 |
+
+복셀과 큐브 월드는 지원하지 않는다. 인자에는 Windows 절대 경로를 준다.

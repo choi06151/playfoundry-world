@@ -1,0 +1,11 @@
+{
+  "name": "parkour_runner",
+  "source": "assumed",
+  "movement_speed": 7,
+  "jump_height": 2.2,
+  "double_jump": true,
+  "double_jump_height": 1.8,
+  "dash_distance": 4,
+  "dash_duration": 0.2,
+  "dash_cooldown": 0.9
+}

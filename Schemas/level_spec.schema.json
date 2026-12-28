@@ -1,0 +1,851 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldstudio:level_spec",
+  "title": "Level specification (input)",
+  "type": "object",
+  "description": "The contract shared by every agent, generator, validator and adapter. Schema: Schemas/level_spec.schema.json. Zero / null on a layout number means \"let the generator decide from the player profile and map type\".",
+  "properties": {
+    "spec_version": {
+      "type": "string"
+    },
+    "level_name": {
+      "type": "string"
+    },
+    "map_type": {
+      "type": "string",
+      "enum": [
+        "tilemap_dungeon",
+        "tilemap_wfc",
+        "platformer_2d",
+        "dungeon",
+        "cave",
+        "boss_arena",
+        "combat_arena",
+        "voxel_world",
+        "natural_terrain",
+        "parkour",
+        "cube_world"
+      ]
+    },
+    "target_engine": {
+      "type": "string"
+    },
+    "target_platform": {
+      "type": "string"
+    },
+    "dimension": {
+      "type": "string",
+      "enum": [
+        "2D",
+        "3D"
+      ]
+    },
+    "generation_mode": {
+      "type": "string",
+      "enum": [
+        "ai_directed",
+        "procedural",
+        "hybrid"
+      ],
+      "description": "ai_directed | procedural | hybrid"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "art_style": {
+      "type": "string"
+    },
+    "theme": {
+      "type": "string"
+    },
+    "design_intent": {
+      "type": "string",
+      "description": "Free text: what the player should feel / the purpose of the level. Recorded in reports, never parsed."
+    },
+    "camera": {
+      "$ref": "#/$defs/camera_profile"
+    },
+    "player_profile_ref": {
+      "type": "string",
+      "description": "Name of a file in Profiles/Player. Resolved by the host before generation; player_profile wins if both exist."
+    },
+    "player_profile": {
+      "$ref": "#/$defs/player_profile"
+    },
+    "layout": {
+      "$ref": "#/$defs/layout_spec"
+    },
+    "gameplay": {
+      "$ref": "#/$defs/gameplay_spec"
+    },
+    "arena": {
+      "$ref": "#/$defs/arena_spec"
+    },
+    "tilemap": {
+      "$ref": "#/$defs/tilemap_spec"
+    },
+    "terrain": {
+      "$ref": "#/$defs/terrain_spec"
+    },
+    "voxel": {
+      "$ref": "#/$defs/voxel_spec"
+    },
+    "parkour": {
+      "$ref": "#/$defs/parkour_spec"
+    },
+    "cube_world": {
+      "$ref": "#/$defs/cube_world_spec"
+    },
+    "environment": {
+      "$ref": "#/$defs/environment_spec"
+    },
+    "generation": {
+      "$ref": "#/$defs/generation_spec"
+    },
+    "scoring_weights": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "Overrides of scoring weights by metric name. Missing entries use the map type's default."
+    },
+    "performance": {
+      "$ref": "#/$defs/performance_spec"
+    },
+    "output": {
+      "$ref": "#/$defs/output_spec"
+    },
+    "directed": {
+      "$ref": "#/$defs/directed_layout",
+      "description": "AI-directed layout: explicit rooms and connections. When present the mission grammar is skipped."
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "arena_spec": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "type": "string",
+          "enum": [
+            "rectangle",
+            "circle",
+            "cathedral"
+          ],
+          "description": "rectangle | circle | cathedral"
+        },
+        "boss_radius": {
+          "type": "number"
+        },
+        "boss_speed": {
+          "type": "number"
+        },
+        "boss_health": {
+          "type": "number"
+        },
+        "pillar_count": {
+          "type": "integer"
+        },
+        "attacks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/boss_attack"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "boss_attack": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "circle",
+            "cone",
+            "line",
+            "ring"
+          ],
+          "description": "circle (around boss) | cone | line (charge / beam) | ring (safe near the boss)"
+        },
+        "range": {
+          "type": "number"
+        },
+        "size": {
+          "type": "number",
+          "description": "cone: degrees. line: width in metres. ring: inner safe radius."
+        },
+        "telegraph_seconds": {
+          "type": "number"
+        },
+        "active_seconds": {
+          "type": "number"
+        },
+        "damage": {
+          "type": "number"
+        },
+        "recover_seconds": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "camera_profile": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "quarter_view",
+            "top_down",
+            "third_person",
+            "first_person",
+            "side_view"
+          ],
+          "description": "quarter_view | top_down | third_person | first_person | side_view"
+        },
+        "pitch_degrees": {
+          "type": "number"
+        },
+        "yaw_degrees": {
+          "type": "number"
+        },
+        "distance": {
+          "type": "number"
+        },
+        "fov_degrees": {
+          "type": "number"
+        },
+        "collision": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "cube_world_spec": {
+      "type": "object",
+      "properties": {
+        "slots_per_face": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 8
+        },
+        "slot_size": {
+          "type": "number"
+        },
+        "scramble_moves": {
+          "type": "integer",
+          "description": "Layer rotations applied to the solved cube, e.g. 6 random quarter turns."
+        },
+        "core_stability_threshold": {
+          "type": "number"
+        },
+        "biomes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "directed_layout": {
+      "type": "object",
+      "properties": {
+        "rooms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/directed_room"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/directed_link"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "directed_link": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "corridor",
+            "secret",
+            "locked"
+          ],
+          "description": "corridor | secret | locked"
+        },
+        "key_room": {
+          "type": "string",
+          "description": "Room that holds the key when kind = locked."
+        }
+      },
+      "additionalProperties": false
+    },
+    "directed_room": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer",
+          "description": "Cells. 0 = default for the role."
+        },
+        "height": {
+          "type": "integer"
+        },
+        "critical": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Beat written by the level designer; carried into the layout graph and environment storytelling."
+        }
+      },
+      "additionalProperties": false
+    },
+    "enemy_archetype": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "melee",
+            "ranged",
+            "charger",
+            "tank",
+            "swarm",
+            "flyer"
+          ],
+          "description": "melee | ranged | charger | tank | swarm | flyer"
+        },
+        "threat": {
+          "type": "number"
+        },
+        "health": {
+          "type": "number"
+        },
+        "damage_per_second": {
+          "type": "number"
+        },
+        "attack_range": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number"
+        },
+        "radius": {
+          "type": "number"
+        },
+        "sight_range": {
+          "type": "number"
+        },
+        "min_progress": {
+          "type": "number",
+          "description": "0..1 position in the level before which this enemy must not appear."
+        }
+      },
+      "additionalProperties": false
+    },
+    "environment_spec": {
+      "type": "object",
+      "properties": {
+        "style_profile": {
+          "type": "string",
+          "description": "Profile id in Profiles/ArtStyle. Null = derived from art_style."
+        },
+        "time_of_day": {
+          "type": "string",
+          "enum": [
+            "dawn",
+            "day",
+            "dusk",
+            "night",
+            "interior"
+          ],
+          "description": "dawn | day | dusk | night | interior"
+        },
+        "weather": {
+          "type": "string",
+          "enum": [
+            "clear",
+            "rain",
+            "snow",
+            "ash",
+            "mist"
+          ],
+          "description": "clear | rain | snow | ash | mist"
+        },
+        "prop_density": {
+          "type": "number"
+        },
+        "asset_catalog": {
+          "type": "string",
+          "description": "Folder or catalogue JSON of user assets. Null = built-in primitives."
+        }
+      },
+      "additionalProperties": false
+    },
+    "gameplay_spec": {
+      "type": "object",
+      "properties": {
+        "combat_enabled": {
+          "type": "boolean"
+        },
+        "exploration_enabled": {
+          "type": "boolean"
+        },
+        "puzzle_enabled": {
+          "type": "boolean"
+        },
+        "target_playtime_minutes": {
+          "type": "number"
+        },
+        "difficulty": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 = relaxed, 1 = brutal."
+        },
+        "difficulty_curve": {
+          "type": "string",
+          "enum": [
+            "rising",
+            "wave",
+            "flat"
+          ],
+          "description": "rising | wave | flat"
+        },
+        "enemies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/enemy_archetype"
+          },
+          "description": "Enemy archetypes this game has. Null = built-in generic set."
+        }
+      },
+      "additionalProperties": false
+    },
+    "generation_spec": {
+      "type": "object",
+      "properties": {
+        "candidate_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "top_k": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "max_repair_iterations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "time_budget_seconds": {
+          "type": "number"
+        },
+        "parallelism": {
+          "type": "integer",
+          "description": "0 = one worker per core, capped at 8."
+        }
+      },
+      "additionalProperties": false
+    },
+    "layout_spec": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "description": "Generator id, or null for the map type's default. dungeon: \"mission_graph\" | \"bsp\" | \"random_walk\"."
+        },
+        "width": {
+          "type": "integer",
+          "description": "Extent in cells (0 = automatic)."
+        },
+        "height": {
+          "type": "integer"
+        },
+        "cell_size": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "room_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "critical_path_length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Rooms on the shortest intended route, start and boss included."
+        },
+        "branch_count": {
+          "type": "integer"
+        },
+        "loop_count": {
+          "type": "integer"
+        },
+        "secret_room_count": {
+          "type": "integer"
+        },
+        "boss_room_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "shop_count": {
+          "type": "integer"
+        },
+        "treasure_room_count": {
+          "type": "integer"
+        },
+        "lock_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "room_min": {
+          "type": "integer"
+        },
+        "room_max": {
+          "type": "integer"
+        },
+        "corridor_width": {
+          "type": "integer"
+        },
+        "max_elevation_change": {
+          "type": "number",
+          "description": "Largest floor level change between neighbouring rooms, metres. 0 = flat."
+        },
+        "wall_height": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "output_spec": {
+      "type": "object",
+      "properties": {
+        "scene": {
+          "type": "boolean"
+        },
+        "prefabs": {
+          "type": "boolean"
+        },
+        "map_data": {
+          "type": "boolean"
+        },
+        "qa_report": {
+          "type": "boolean"
+        },
+        "preview": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "parkour_spec": {
+      "type": "object",
+      "properties": {
+        "section_count": {
+          "type": "integer"
+        },
+        "platforms_per_section": {
+          "type": "integer"
+        },
+        "start_stretch": {
+          "type": "number",
+          "description": "Fraction of the safe reach used at the start and at the end."
+        },
+        "end_stretch": {
+          "type": "number"
+        },
+        "use_dash": {
+          "type": "boolean"
+        },
+        "use_double_jump": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "performance_budget": {
+      "type": "object",
+      "properties": {
+        "max_triangles": {
+          "type": "integer"
+        },
+        "max_draw_calls": {
+          "type": "integer"
+        },
+        "max_objects": {
+          "type": "integer"
+        },
+        "max_colliders": {
+          "type": "integer"
+        },
+        "max_realtime_lights": {
+          "type": "integer"
+        },
+        "max_memory_mb": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "performance_spec": {
+      "type": "object",
+      "properties": {
+        "target_fps": {
+          "type": "integer"
+        },
+        "target_hardware_profile": {
+          "type": "string"
+        },
+        "budget": {
+          "$ref": "#/$defs/performance_budget",
+          "description": "Resolved from Profiles/Performance by the host; may be given inline."
+        }
+      },
+      "additionalProperties": false
+    },
+    "player_profile": {
+      "type": "object",
+      "description": "What the player character can do. Every size/reach decision in generation and validation derives from this.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "movement_speed": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "acceleration": {
+          "type": "number"
+        },
+        "character_radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3
+        },
+        "character_height": {
+          "type": "number"
+        },
+        "jump_height": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gravity": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Positive magnitude, m/s²."
+        },
+        "air_control": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 = no steering in the air, 1 = full ground speed immediately."
+        },
+        "double_jump": {
+          "type": "boolean"
+        },
+        "double_jump_height": {
+          "type": "number",
+          "description": "Apex gained by the second jump. 0 means \"same as jump_height\"."
+        },
+        "wall_jump": {
+          "type": "boolean"
+        },
+        "dash_distance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "dash_duration": {
+          "type": "number"
+        },
+        "dash_cooldown": {
+          "type": "number"
+        },
+        "dash_in_air": {
+          "type": "boolean"
+        },
+        "dash_invulnerability": {
+          "type": "number",
+          "description": "Invulnerable part of the dash in seconds (0 = none)."
+        },
+        "can_climb": {
+          "type": "boolean"
+        },
+        "max_slope_degrees": {
+          "type": "number"
+        },
+        "step_height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "attack_range": {
+          "type": "number"
+        },
+        "max_health": {
+          "type": "number"
+        },
+        "damage_per_second": {
+          "type": "number"
+        },
+        "reach_safety": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "Fraction of theoretical jump reach that a required jump may use."
+        },
+        "source": {
+          "type": "string",
+          "description": "Where these numbers came from: \"assumed\" or e.g. \"measured:PlayerController.cs\". Copied into reports."
+        }
+      },
+      "additionalProperties": false
+    },
+    "terrain_spec": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "type": "string",
+          "enum": [
+            "mountain_river",
+            "island",
+            "plains",
+            "forest_hills"
+          ],
+          "description": "mountain_river | island | plains | forest_hills"
+        },
+        "resolution": {
+          "type": "integer",
+          "minimum": 33,
+          "maximum": 1025,
+          "description": "Samples per side, 2^n+1 (Unity terrain requirement)."
+        },
+        "size_meters": {
+          "type": "number"
+        },
+        "max_height": {
+          "type": "number"
+        },
+        "sea_level": {
+          "type": "number"
+        },
+        "erosion_droplets": {
+          "type": "integer"
+        },
+        "river_count": {
+          "type": "integer"
+        },
+        "landmark_count": {
+          "type": "integer"
+        },
+        "vegetation_density": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "tilemap_spec": {
+      "type": "object",
+      "properties": {
+        "tile_set": {
+          "type": "string",
+          "description": "WFC tile set id in Templates/Tilemaps, or null for built-in."
+        },
+        "tiling": {
+          "type": "string",
+          "description": "wfc | autotile | wang"
+        },
+        "max_backtracks": {
+          "type": "integer"
+        },
+        "sections": {
+          "type": "integer",
+          "description": "platformer_2d: number of gaps/sections etc."
+        }
+      },
+      "additionalProperties": false
+    },
+    "voxel_spec": {
+      "type": "object",
+      "properties": {
+        "chunk_size": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 64
+        },
+        "chunks_x": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "chunks_y": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "chunks_z": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "voxel_size": {
+          "type": "number"
+        },
+        "sea_level": {
+          "type": "integer"
+        },
+        "cave_density": {
+          "type": "number"
+        },
+        "mesher": {
+          "type": "string",
+          "enum": [
+            "greedy",
+            "marching_cubes",
+            "naive"
+          ],
+          "description": "greedy | marching_cubes | naive"
+        },
+        "biomes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Biomes that must all appear (generation fails QA otherwise)."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
