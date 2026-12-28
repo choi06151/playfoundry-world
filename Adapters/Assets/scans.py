@@ -1,6 +1,7 @@
 """Scanned materials and models of a theme -> local files. Python 3.10+, no packages.
 
 python Adapters/Assets/scans.py <theme or layout .json> [folder, default Workspace/Scans]
+python Adapters/Assets/scans.py --catalogue          every name that a theme can use
 
 Sources: Poly Haven (https://polyhaven.com) and, for names that start with "ambientcg:", ambientCG (https://ambientcg.com). The assets are CC0. The API of
 Poly Haven asks that users are told where the assets come from: CREDITS.md in the folder does that, keep it with the game. Files of Poly Haven are checked
@@ -68,7 +69,20 @@ def pick(sizes: dict, want: str) -> str:
     return want if want in sizes else max((s for s in sizes if int(s[:-1]) <= int(want[:-1])), key=lambda s: int(s[:-1]))
 
 
+ATLASES = {"ambientcg:LeafSet029": "ivy leaves, cells [3, 3]", "ambientcg:LeafSet028": "maple leaves in autumn colours, cells [4, 4]"}
+
+
+def catalogue() -> dict:
+    """Every name that a theme can use, so nobody has to guess: textures with their size in metres, models with their triangles."""
+    tex, mod = (json.loads(get(f"{API}/assets?type={k}")) for k in ("textures", "models"))
+    kind = lambda d: ",".join(d.get("categories", [])[:3])
+    return {"textures": {n: f"{kind(d)} {d['dimensions'][0] / 1000:g}m" if d.get("dimensions") else kind(d) for n, d in sorted(tex.items())}, "models": {n: f"{kind(d)} {d.get('polycount') or '?'}" for n, d in sorted(mod.items())}, "atlases": ATLASES}
+
+
 def main() -> None:
+    if sys.argv[1] == "--catalogue":
+        print(json.dumps(catalogue(), ensure_ascii=False))
+        return
     theme = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     if theme.get("format") == "worldstudio.layout":
         try:

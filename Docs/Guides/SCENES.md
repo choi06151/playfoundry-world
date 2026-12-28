@@ -10,16 +10,18 @@ Templates/Scenes/<배치>.json ─ theme ─▶ Templates/Themes/<테마>.json
    └ Adapters/Unreal/import_scene.py   Unreal 레벨 (Nanite, Lumen, 바람, 물, 안개, 빛)
 ```
 
-개발 스튜디오에서는 한 줄로 끝난다.
+개발 스튜디오에서는 한 줄로 끝난다. 첫 줄은 이미 있는 배치로, 둘째 줄은 말 한마디로 새 배경을 만든다. 둘째 줄은 AI가 배치와 테마를 쓰고, 찍은 화면을 채점해 고치기를 되풀이한다.
 
 ```powershell
 devstudio level integrate --project my_ue --level chapel_shrine --quality scan
+devstudio scene make --project my_scene --brief "비 온 뒤의 무너진 수도원"
 ```
 
 직접 실행할 때:
 
 ```bash
 python Adapters/Assets/scene_check.py Templates/Scenes/chapel_shrine.json      # 배치 검사
+python Adapters/Assets/scans.py --catalogue                                   # 쓸 수 있는 스캔 이름 전부
 python Adapters/Assets/scans.py Templates/Scenes/chapel_shrine.json Workspace/Scans
 blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene.py -- Templates/Scenes/chapel_shrine.json Workspace/Scans <출력 폴더> [1|2]
 ```
@@ -62,7 +64,7 @@ blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene
 | `look` | 재질별 `Tint` `Saturation` `Wet` `Growth` `Dirt`, 움직임 `Sway`(흔들림 cm) `Flutter`(잎 떨림) `Wave`(천 물결 cm) |
 | `light` | `sky` `fog` `exposure` `wind` `clouds`(구름 그림자) `ripples` `volumetric_clouds` 등. 기본값은 `import_scene.py`의 `LIGHT` |
 
-높이 지도가 빈 스캔은 거절한다. 다른 이름을 고른다.
+한 부품은 점 300만 개, 흩뿌리는 물건은 모두 합쳐 2만 개까지다. 넓은 벽과 바닥은 `step`을 키운다. 높이 지도가 빈 스캔은 거절한다. 다른 이름을 고른다.
 
 ## 확인한 것
 

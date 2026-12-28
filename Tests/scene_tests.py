@@ -1,6 +1,7 @@
 """Scene layouts: the templates are sound, and mistakes are found before anything slow starts. python Tests/scene_tests.py"""
 import copy
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -43,9 +44,23 @@ class Scenes(unittest.TestCase):
             (lambda a, t: a.pop("start"), "'start' is missing"),
             (lambda a, t: a.update(name="../evil"), "'name' may only"),
             (lambda a, t: a.update(format="worldstudio.map"), "not a scene layout"),
+            (lambda a, t: a["parts"][part("wall")].update(step=.001), "million points"),
+            (lambda a, t: a["parts"][part("pebbles")].update(count=90000), "too many"),
+            (lambda a, t: t["materials"].update(wall="../x"), "unusable name"),
+            (lambda a, t: t["light"].update(sunny=1), "unknown 'sunny'"),
+            (lambda a, t: t["light"].update(cloud_material="/Game/x"), "of the engine"),
+            (lambda a, t: t["look"]["wall"].update(Shiny=1), "unknown 'Shiny'"),
+            (lambda a, t: a.update(views={}), "'views' needs"),
+            (lambda a, t: a["views"].update({"a;b": a["views"]["hero"]}), "name of a view"),
         ):
             with self.subTest(text):
                 self.mistake(change, text)
+
+    def test_the_check_knows_what_the_importer_knows(self):
+        code = (ROOT / "Adapters" / "Unreal" / "import_scene.py").read_text(encoding="utf-8")
+        names = lambda v: set(re.findall(r'"(\w+)": ', re.search(rf"^{v} = (.+)$", code, re.M).group(1)))
+        self.assertEqual(check.LIGHT, names("LIGHT"))
+        self.assertEqual(check.LOOK, names("LOOK") | names("MOVE") | {"Wind", "Ripples", "layer"})
 
     def test_a_layout_elsewhere_uses_the_themes_of_the_studio(self):
         with tempfile.TemporaryDirectory() as d:
