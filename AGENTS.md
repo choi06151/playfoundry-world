@@ -16,6 +16,7 @@ dotnet build src/WorldStudio.Cli          # 빌드
 bash Tests/run.sh                         # 전체 테스트 (묶음별 병렬)
 bash Tests/run.sh AgentTests              # 묶음 하나
 python Tests/mcp_smoke.py                 # MCP 서버 확인
+python Tests/scene_tests.py               # 스캔 배경 배치 파일 검사
 python Tests/unity_tests.py               # Unity 안에서 재현성, 플레이 확인 (에디터 필요)
 worldstudio doctor                        # 환경 확인
 ```
@@ -28,6 +29,7 @@ worldstudio doctor                        # 환경 확인
 | `src/WorldStudio.Core` | 위 소스를 .NET용으로 컴파일 |
 | `src/WorldStudio.Cli` | CLI, MCP, 작업 관리, 산출물, 에이전트 지휘 |
 | `Adapters/{Unity,Unreal,Blender}` | 엔진별 출력 |
+| `Adapters/Assets` | CC0 스캔 내려받기, 배치 파일 검사 |
 | `Adapters/{ArtStudio,ResearchLab}` | 선택 연동 설명 |
 | `Schemas`, `Profiles`, `Templates` | 계약, 플레이어·스타일·성능 프로필, 스펙 예시 |
 | `Tests` | .NET 테스트, MCP 확인 스크립트 |

@@ -40,3 +40,5 @@
 ## 생성된 에셋
 
 기본 도형, 재질, 타일, 모듈 조각은 모두 이 저장소의 코드가 만든다. 외부 에셋은 포함하지 않았다.
+
+스캔 배경(`Adapters/Assets/scans.py`)은 실행할 때 Poly Haven과 ambientCG에서 CC0 재질과 모델을 내려받는다. 저장소에는 넣지 않는다. Poly Haven API는 출처를 알리도록 요청하므로 함께 만들어지는 `CREDITS.md`를 게임과 함께 둔다.
