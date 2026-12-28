@@ -22,6 +22,19 @@ worldstudio export --engine unreal --input Output/My_Dungeon
 - 적, 보상, 소품 자리표시 상자. 태그에 종류와 ID가 들어 있어 PCG나 블루프린트에서 찾을 수 있다.
 - 저장한 액터 수를 다시 세어 맵과 비교한 결과
 
-## 만들지 않는 것
+## 고품질 배경: `import_highpoly.py`
+
+`../Blender/highpoly_cathedral.py`가 만든 `scene.json`을 `import_map.py`가 만든 레벨에 입힌다. 프로젝트에서 `PythonScriptPlugin`을 켜야 한다.
+
+| 환경 변수 | 뜻 |
+|---|---|
+| `WORLDSTUDIO_SCENE` | `scene.json` 경로 |
+| `WORLDSTUDIO_LEVEL` | 입힐 레벨. 예: `/Game/Maps/World/AAA_Cathedral` |
+| `WORLDSTUDIO_RESULT` | 결과 JSON 경로(선택) |
+| `WORLDSTUDIO_REIMPORT=1` | 있는 모델도 다시 가져온다 |
+
+Nanite 모델, 재질, 인스턴스, 태양·안개·횃불, 노출을 만든다. 맵의 박스는 보이지 않는 충돌체로 남는다. 다시 실행하면 전에 놓은 것을 바꾼다. 놓은 인스턴스 수가 `scene.json`과 다르면 실패로 끝난다.
+
+## `import_map.py`가 만들지 않는 것
 
 지형, 복셀, 큐브 월드, 타일맵, NavMesh, 재질, 문 동작. 상자가 없는 맵은 오류로 끝난다.
