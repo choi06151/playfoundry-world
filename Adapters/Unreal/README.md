@@ -35,6 +35,16 @@ worldstudio export --engine unreal --input Output/My_Dungeon
 
 Nanite 모델, 재질, 인스턴스, 태양·안개·횃불, 노출을 만든다. 맵의 박스는 보이지 않는 충돌체로 남는다. 다시 실행하면 전에 놓은 것을 바꾼다. 놓은 인스턴스 수가 `scene.json`과 다르면 실패로 끝난다.
 
+## 스캔 배경: `import_scene.py`
+
+`../Blender/scan_scene.py`의 `scene.json`으로 레벨을 만든다. 바람, 물, 안개, 구름 그림자, 촛불 흔들림이 모두 재질과 조명 안에 있어 게임 코드가 필요 없다. 만드는 방법은 [스캔 배경 만들기](../../Docs/Guides/SCENES.md)에 있다.
+
+| 환경 변수 | 뜻 |
+|---|---|
+| `WORLDSTUDIO_SCENE` | `scene.json` 경로 |
+| `WORLDSTUDIO_LEVEL` | 만들 레벨. 이 스크립트가 만든 레벨이면 다시 채우고, 아니면 거절한다 |
+| `WORLDSTUDIO_RESULT` | 결과 JSON 경로(선택) |
+
 ## `import_map.py`가 만들지 않는 것
 
 지형, 복셀, 큐브 월드, 타일맵, NavMesh, 재질, 문 동작. 상자가 없는 맵은 오류로 끝난다.
