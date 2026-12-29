@@ -1,13 +1,12 @@
 """Finds mistakes in a scene layout before anything slow starts, and says what will keep a sound layout from looking good. Plain Python, no packages; used by scans.py and Adapters/Blender/scan_scene.py.
 
-python Adapters/Assets/scene_check.py Templates/Scenes/chapel_shrine.json"""
+python Adapters/Assets/scene_check.py <project>/Specs/Scenes/<name>.json"""
 import json
 import math
 import re
 import sys
 from pathlib import Path
 
-HOME = Path(__file__).resolve().parents[2] / "Templates"
 AGED = {"wall", "floor", "step", "plinth", "column", "rubble", "pebbles", "buttress", "band"}
 NEEDS = {                                                      # keys that every part of a kind must have
     "wall": ("from", "to", "height"), "floor": ("x", "y"), "step": ("x", "y", "z"), "plinth": ("at", "z", "size"), "column": ("at", "height"),
@@ -114,14 +113,14 @@ def expand(layout: dict) -> dict:
 
 
 def theme_file(layout_file: Path, layout: dict) -> Path:
-    """Next to the layout (../Themes), or among the themes of World Studio."""
+    """The theme next to the layout: ../Themes/<name>.json."""
     name = str(layout.get("theme", ""))
     if not name or not all(c.isalnum() or c in "_-" for c in name):
         raise ValueError(f"unusable theme name: {name!r}")
-    for f in (layout_file.resolve().parents[1] / "Themes" / f"{name}.json", HOME / "Themes" / f"{name}.json"):
-        if f.is_file():
-            return f
-    raise ValueError(f"no theme '{name}'. Known: {', '.join(sorted(x.stem for x in (HOME / 'Themes').glob('*.json')))}")
+    home = layout_file.resolve().parents[1] / "Themes"
+    if (f := home / f"{name}.json").is_file():
+        return f
+    raise ValueError(f"no theme '{name}' in {home}. Known: {', '.join(sorted(x.stem for x in home.glob('*.json'))) or 'none'}")
 
 
 def problems(layout: dict, theme: dict) -> list[str]:

@@ -1,0 +1,41 @@
+{
+  "about": "How to write each part, once. NOT a place: the parts stand in rows like in a catalogue. Design your own place; take only the way of writing from here.",
+  "format": "worldstudio.layout", "format_version": "1.0", "name": "every_part", "theme": "every_part", "seed": 1,
+  "sun": {"toward": [0.8, -0.1, 0.59], "lux": 9000, "color": [1.0, 0.88, 0.72]}, "start": [0, -8, 0.2],
+  "markers": [{"kind": "enemy", "at": [6, -6, 0.2]}, {"kind": "boss", "at": [12, -8, 0.2]}],
+  "views": {
+    "hero": {"at": [-2, -9, 1.3], "to": [1, 0, 2.5], "fov": 68},
+    "side": {"at": [8, -7, 1.5], "to": [18, 0, 3], "fov": 62},
+    "back": {"at": [14, -5, 1.6], "to": [2, 14, 1], "fov": 74}
+  },
+  "age": {"old": {"growth": 0.5, "wet": 0.3, "dirt": 0.7}, "ground": {"growth": 0.6, "wet": 0.8, "dirt": 0.7}, "fallen": {"growth": 0.5, "wet": 0.3, "dirt": 0.6}},
+  "parts": [
+    {"part": "wall", "from": [4, 0], "to": [-4, 0], "height": 6, "age": "old", "break": {"high": 6, "low": 2, "at": 2, "width": 1.2}, "openings": [{"at": 6, "half": 0.9, "sill": 1.5, "spring": 3.4, "sharp": 1.5, "tracery": [1, 1, 0.5]}]},
+    {"part": "wall", "from": [24, 0], "to": [12, 0], "height": 6, "age": "old", "step": 0.018, "crenel": {"stone": 0.95, "gap": 0.7, "deep": 0.95}, "openings": [{"at": 6, "half": 1.2, "sill": 0, "spring": 3.0, "sharp": 1.0}], "dress": {"every": 4.5}},
+    {"part": "buttress", "at": [30, 0], "face": [0, -1], "height": 4, "upper": 6, "width": 1.0, "out": 0.65, "age": "old"},
+    {"part": "band", "from": [38, 0], "to": [34, 0], "z": 4, "size": [0.3, 0.5], "corbels": 0.95, "age": "old"},
+    {"part": "floor", "x": [0, 6], "y": [10, 16], "z": 0, "age": "ground", "sink": 0.2, "soil": 0.35, "water": 0.0},
+    {"part": "floor", "x": [-60, 60], "y": [-60, 60], "z": -0.7, "age": "ground", "role": "ground", "sink": 0.6, "depth": 0.1, "step": 0.4},
+    {"part": "step", "x": [10, 14], "y": [10, 12], "z": 0.3, "age": "old"},
+    {"part": "plinth", "at": [18, 11], "z": 0, "size": [1.6, 1.2, 1.0], "turn": 30, "age": "old"},
+    {"part": "column", "at": [22, 11], "height": 5, "age": "old"},
+    {"part": "column", "at": [25, 11], "height": 5, "broken": 2.4, "age": "old"},
+    {"part": "model", "name": "boulder_01", "at": [0, 20, 0], "scale": 1.2, "turn": 40, "ground": true},
+    {"part": "model", "name": "wooden_lantern_01", "at": [4, 20, 0], "scale": 1.5, "ground": true, "lamp": {"up": 0.3, "candela": 1500, "flame": 2.8, "color": [1.0, 0.56, 0.24]}},
+    {"part": "model", "name": "antique_estoc", "at": [8, 20, 0.1], "scale": 1.0, "lay": [80, 0, 30]},
+    {"part": "model", "name": "namaqualand_cliff_02", "at": [0, 60, -1], "scale": 3.0, "turn": 10, "far": true},
+    {"part": "rubble", "from": [14, 20], "spread": [1.5, 2], "height": 2, "count": 60, "age": "fallen", "rocks": ["boulder_01"]},
+    {"part": "scatter", "names": ["fern_02"], "count": 6, "x": [20, 26], "y": [18, 22], "scale": [0.6, 1.2], "edge": 1.3},
+    {"part": "pebbles", "count": 100, "x": [20, 26], "y": [18, 22], "age": "fallen"},
+    {"part": "grass", "count": 80, "x": [30, 36], "y": [18, 22], "scale": [0.5, 1.2], "edge": 0.8},
+    {"part": "ivy", "at": [-3.5, -0.1, 0], "face": [0, -1], "stems": 8, "spread": 0.6, "length": 4, "dense": 1.5},
+    {"part": "banner", "at": [34, -0.8, 4], "along": [1, 0], "width": 1.2, "length": 3, "seed": 1},
+    {"part": "candles", "at": [18, 11, 1.0], "radius": 0.3, "count": 7},
+    {"part": "light", "at": [18, -0.5, 3], "candela": 900, "color": [1.0, 0.56, 0.24], "radius": 0.4},
+    {"part": "water", "x": [0, 6], "y": [10, 16], "fill": 0.4},
+    {"part": "air", "what": "leaves", "cells": [4, 4], "count": 40, "x": [0, 6], "y": [10, 16], "z": [0.8, 5], "scale": [0.5, 1.1]},
+    {"part": "air", "what": "motes", "count": 200, "x": [0, 6], "y": [10, 16], "z": [0.3, 5], "scale": [0.004, 0.011]},
+    {"part": "air", "what": "rain", "count": 300, "splash": 100, "x": [10, 16], "y": [10, 16], "z": [1, 8], "scale": [0.28, 0.62]},
+    {"part": "mist", "at": [3, 13, 0.7], "size": [8, 8, 2], "density": 0.03}
+  ]
+}

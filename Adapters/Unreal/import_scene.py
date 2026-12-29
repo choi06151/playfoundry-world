@@ -1,7 +1,7 @@
 """scene.json of Adapters/Blender/scan_scene.py -> an Unreal level. UE 5.8 editor Python, headless.
 
   WORLDSTUDIO_SCENE   scene.json (required)
-  WORLDSTUDIO_LEVEL   level to make or to fill again, for example /Game/Maps/World/Chapel (required)
+  WORLDSTUDIO_LEVEL   level to make or to fill again, for example /Game/Maps/World/My_Place (required)
   WORLDSTUDIO_RESULT  result JSON (optional)
 Only meshes whose file changed are imported again.
 What moves is in the materials (wind, water, air, light), so it costs no game code and works in every project.

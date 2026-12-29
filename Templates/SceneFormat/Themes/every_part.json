@@ -1,0 +1,60 @@
+{
+  "about": "How to write a theme. Choose scans, tints and light for your own place.",
+  "format": "worldstudio.theme",
+  "format_version": "1.0",
+  "name": "every_part",
+  "resolution": "4k",
+  "materials": {
+    "wall": "old_stone_wall",
+    "trim": "rock_boulder_dry",
+    "core": "rock_wall_10",
+    "floor": "rock_tile_floor",
+    "ground": "rocks_ground_01",
+    "soil": "mud_forest",
+    "moss": "mossy_rock",
+    "ivy": "ambientcg:LeafSet029",
+    "leaves": "ambientcg:LeafSet028",
+    "cloth": "rough_linen"
+  },
+  "models": {
+    "rocks": ["boulder_01"],
+    "plants": ["fern_02"],
+    "relics": ["wooden_lantern_01", "antique_estoc"],
+    "far": ["namaqualand_cliff_02"]
+  },
+  "look": {
+    "wall": {"Tint": [0.8, 0.82, 0.86], "Saturation": 0.7, "Stain": 1.0, "Growth": 0.8},
+    "trim": {"Tint": [0.52, 0.5, 0.48], "Saturation": 0.7, "Stain": 0.6, "Dirt": 1.2},
+    "floor": {"Tint": [0.55, 0.56, 0.6], "Damp": 0.6, "layer": "soil"},
+    "boulder_01": {"Settled": 0.5},
+    "fern_02": {"Tint": [0.42, 0.45, 0.36], "Sway": 7, "Flutter": 0.6},
+    "ivy": {"Tint": [0.36, 0.42, 0.26], "Growth": 0, "Sway": 2.5},
+    "cloth": {"Tint": [0.13, 0.024, 0.02], "Sway": 14, "Flutter": 0, "Wave": 7, "Growth": 0}
+  },
+  "light": {
+    "sky": 2.3,
+    "sky_brightness": 0.25,
+    "sky_colour": [0.6, 0.76, 1.0],
+    "fog": 0.03,
+    "fog_falloff": 0.2,
+    "exposure": -8.35,
+    "temperature": 6100,
+    "saturation": 1.0,
+    "contrast": 1.1,
+    "vignette": 0.6,
+    "shafts": 1.1,
+    "clouds": 0.7,
+    "wind": 1.0,
+    "ripples": 1.0,
+    "volumetric_clouds": true,
+    "bloom": 0.7,
+    "focus": 9,
+    "aperture": 3.0,
+    "grain": 0.18,
+    "fringe": 0.3,
+    "flare": 0.35,
+    "shadows": [0.93, 1.0, 1.1],
+    "highlights": [1.05, 1.0, 0.94],
+    "local_contrast": 0.85
+  }
+}

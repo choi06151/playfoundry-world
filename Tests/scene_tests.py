@@ -1,4 +1,4 @@
-"""Scene layouts: the templates are sound, and mistakes are found before anything slow starts. python Tests/scene_tests.py"""
+"""Scene layouts: the sample of the format is sound, and mistakes are found before anything slow starts. python Tests/scene_tests.py"""
 import copy
 import json
 import re
@@ -11,19 +11,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "Adapters" / "Assets"))
 import scene_check as check                                   # noqa: E402
 
-LAYOUTS = sorted((ROOT / "Templates" / "Scenes").glob("*.json"))
+SAMPLE = ROOT / "Templates" / "SceneFormat" / "Scenes" / "every_part.json"
 
 
 class Scenes(unittest.TestCase):
     def setUp(self):
-        self.layout, self.theme = check.load(ROOT / "Templates" / "Scenes" / "chapel_shrine.json")
+        self.layout, self.theme = [json.loads(f.read_text(encoding="utf-8")) for f in (SAMPLE, SAMPLE.parents[1] / "Themes" / SAMPLE.name)]
 
-    def test_every_template_is_sound(self):
-        self.assertTrue(LAYOUTS)
-        for f in LAYOUTS:
-            with self.subTest(f.name):
-                layout, _ = check.load(f)
-                self.assertEqual(layout["name"], f.stem)
+    def test_the_sample_is_sound_and_shows_every_part(self):
+        check.load(SAMPLE)
+        self.assertEqual({p["part"] for p in self.layout["parts"]}, set(check.NEEDS))
+
+    def test_no_finished_place_is_shipped(self):
+        """World Studio holds the way to make places. The places belong to the game projects."""
+        found = [f for f in (ROOT / "Templates").rglob("*.json") if json.loads(f.read_text(encoding="utf-8-sig")).get("format") == "worldstudio.layout"]
+        self.assertEqual(found, [SAMPLE])
 
     def mistake(self, change, text):
         layout, theme = copy.deepcopy(self.layout), copy.deepcopy(self.theme)
@@ -36,7 +38,7 @@ class Scenes(unittest.TestCase):
         for change, text in (
             (lambda a, t: a["parts"].append({"part": "tower"}), "unknown part"),
             (lambda a, t: a["parts"][part("wall")].pop("height"), "'height' is missing"),
-            (lambda a, t: a["parts"][part("wall")].update(age="old"), "'age' must be one of"),
+            (lambda a, t: a["parts"][part("wall")].update(age="ancient"), "'age' must be one of"),
             (lambda a, t: a["parts"][part("model")].update(name="dragon"), "'dragon'"),
             (lambda a, t: a["parts"][part("water")].pop("fill"), "'z' (height) or 'fill'"),
             (lambda a, t: a["parts"][part("water")].update(x=[5, -5]), "small to large"),
@@ -124,12 +126,17 @@ class Scenes(unittest.TestCase):
         self.assertEqual(check.LIGHT, names("LIGHT"))
         self.assertEqual(check.LOOK, names("LOOK") | names("MOVE") | {"Wind", "Ripples", "layer"})
 
-    def test_a_layout_elsewhere_uses_the_themes_of_the_studio(self):
+    def test_a_layout_uses_the_theme_beside_it(self):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / "Levels" / "mine.json"
             f.parent.mkdir()
             f.write_text(json.dumps(self.layout), encoding="utf-8")
-            self.assertEqual(check.theme_file(f, self.layout).parent, check.HOME / "Themes")
+            with self.assertRaises(ValueError):
+                check.theme_file(f, self.layout)
+            theme = Path(d) / "Themes" / f"{self.layout['theme']}.json"
+            theme.parent.mkdir()
+            theme.write_text("{}", encoding="utf-8")
+            self.assertTrue(check.theme_file(f, self.layout).samefile(theme))
             with self.assertRaises(ValueError):
                 check.theme_file(f, {"theme": "../../secret"})
             with self.assertRaises(ValueError):

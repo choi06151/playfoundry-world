@@ -25,7 +25,7 @@ description: 스캔 재질로 사실적인 Unreal 배경을 새로 만들거나 
 
 ## 실행 절차
 
-1. SCENES.md 전체를 읽는다. `chapel_shrine.json`은 형식만 본다. 장소, 주인공, 배치는 새로 정한다.
+1. SCENES.md 전체를 읽는다. 쓰는 법은 `Templates/SceneFormat`의 부품 견본에서 본다. 견본은 장소가 아니다. 장소, 주인공, 배치는 새로 정한다.
 2. 부품을 놓기 전에 다섯 가지를 적는다: 주인공, 어두운 곳과 밝은 곳, 앞·중간·뒤, 중간 크기의 것, 여기서 일어난 일.
 3. 쓸 스캔을 `python Adapters/Assets/scans.py --catalogue`에서 고르고, 받은 모델의 실제 크기를 확인한다.
 4. 배치와 테마를 게임 프로젝트의 `Specs/Scenes`, `Specs/Themes`에 쓴다. `Templates`에는 넣지 않는다.

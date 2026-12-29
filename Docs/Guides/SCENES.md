@@ -1,36 +1,36 @@
 # 스캔 배경 만들기
 
-실제 돌과 식물을 스캔한 무료(CC0) 재질로 Unreal 배경을 만든다. 장소는 **배치 파일**, 분위기는 **테마 파일**이 정하므로 코드는 고치지 않는다.
+실제 돌과 식물을 스캔한 무료(CC0) 재질로 Unreal 배경을 만든다. 이 저장소에는 **만드는 방법만 있고 완성된 장소는 없다.** 장소는 게임 프로젝트에 새로 쓴다. 장소는 **배치 파일**, 분위기는 **테마 파일**이 정하므로 코드는 고치지 않는다.
 
 ```
-Templates/Scenes/<배치>.json ─ theme ─▶ Templates/Themes/<테마>.json
+<게임 프로젝트>/Specs/Scenes/<배치>.json ─ theme ─▶ Specs/Themes/<테마>.json
    │
    ├ Adapters/Assets/scans.py          스캔 내려받기 (한 번만)
    ├ Adapters/Blender/scan_scene.py    모델 생성 → scene.json + GLB
    └ Adapters/Unreal/import_scene.py   Unreal 레벨 (Nanite, Lumen, 바람, 물, 안개, 빛)
 ```
 
-개발 스튜디오에서는 한 줄로 끝난다. 첫 줄은 이미 있는 배치로, 둘째 줄은 말 한마디로 새 배경을 만든다. 둘째 줄은 AI가 배치와 테마를 쓰고, 찍은 화면을 채점해 고치기를 되풀이한다.
+개발 스튜디오에서는 한 줄로 끝난다. 첫 줄은 프로젝트에 직접 쓴 배치로, 둘째 줄은 말 한마디로 새 배경을 만든다. 둘째 줄은 AI가 배치와 테마를 쓰고, 찍은 화면을 채점해 고치기를 되풀이한다.
 
 ```powershell
-devstudio level integrate --project my_ue --level chapel_shrine --quality scan
+devstudio level integrate --project my_ue --level my_place --quality scan
 devstudio scene make --project my_scene --brief "비 온 뒤의 무너진 수도원"
 ```
 
 직접 실행할 때:
 
 ```bash
-python Adapters/Assets/scene_check.py Templates/Scenes/chapel_shrine.json      # 배치 검사
+python Adapters/Assets/scene_check.py <배치.json>                              # 배치 검사
 python Adapters/Assets/scans.py --catalogue                                   # 쓸 수 있는 스캔 이름 전부
-python Adapters/Assets/scans.py Templates/Scenes/chapel_shrine.json Workspace/Scans
-blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene.py -- Templates/Scenes/chapel_shrine.json Workspace/Scans <출력 폴더> [1|2]
+python Adapters/Assets/scans.py <배치.json> Workspace/Scans
+blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene.py -- <배치.json> Workspace/Scans <출력 폴더> [1|2]
 ```
 
 마지막 숫자는 정밀도다. 1이 최종, 2가 빠른 초안이다. Unreal 쪽 환경 변수는 `Adapters/Unreal/README.md`에 있다.
 
 ## 배치 파일
 
-단위는 미터. x는 오른쪽, y는 앞, z는 위다. 형식은 `chapel_shrine.json`에서 본다. 장소는 새로 짓는다.
+단위는 미터. x는 오른쪽, y는 앞, z는 위다. 쓰는 법은 `Templates/SceneFormat`의 부품 견본에서 본다. 부품을 한 번씩 늘어놓은 것이지 장소가 아니다. 테마는 배치 옆의 `Themes` 폴더에 둔다.
 
 | 항목 | 뜻 |
 |---|---|
@@ -106,23 +106,26 @@ blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene
 
 ## 확인한 것
 
-`chapel_shrine`: 2026-12-28, RTX 4070 SUPER, Unreal 5.8.4, Blender 5.3.1.
+아래 장면들은 방법을 확인하려고 만든 것이라 이 저장소에는 넣지 않았다.
+
+폐허 성당: 2026-12-28, RTX 4070 SUPER, Unreal 5.8.4, Blender 5.3.1.
 
 - 메시 319개, 인스턴스 17,247개, 화면 삼각형 약 9,240만. 1920x1080 에디터 실행에서 고정 카메라 2곳 84~89 FPS
 - 같은 카메라를 시간차로 두 번 찍어 화면의 약 58%가 달라짐 (마지막 배치 수정 전)
 - 처음 한 번은 Blender 약 5분. 돌 쌓기 결과는 스캔 폴더의 `settled_*.npy`에 저장해 다시 쓴다. Unreal은 파일이 바뀐 메시만 다시 가져온다
 
-눈과 비가 오는 요새 두 장면: 2026-12-29, RTX 4060 Laptop, Unreal 5.8.4, Blender 5.2.3. 에이전트가 화면을 보며 배치와 테마를 직접 썼다. `scene make`로 만든 것이 아니다. 기준을 찾으려고 만든 것이라 이 저장소에는 넣지 않았다.
+눈과 비가 오는 요새 두 장면: 2026-12-29, RTX 4060 Laptop, Unreal 5.8.4, Blender 5.2.3. 에이전트가 화면을 보며 배치와 테마를 직접 썼다. `scene make`로 만든 것이 아니다.
 
 - 메시 약 210개, 인스턴스 13,766개(눈)와 7,866개(비), 화면 삼각형 약 7,000만
 - 만드는 시간은 내려받기를 빼고 하나에 10~15분(새 메시를 모두 가져올 때)
 - 1280x720 에디터 실행에서 처음 자리 45 FPS(눈), 54 FPS(비). 비 오는 판을 빌드한 게임(1.9GB)은 약 65 FPS
 - **배치와 테마만으로는 되지 않았다.** 쌓인 눈(`Settled`), 젖음(`Damp`), 물 자국(`Stain`), 내리는 눈과 비, 성벽 톱니, 등불(`lamp`, `light`), 카메라 후보정, 여러 조각으로 된 모델의 자리 맞춤, 길쭉한 `plinth`의 윗면을 코드에 더하거나 고쳤다. 같은 요새를 눈에서 비로 바꾸는 것은 거의 배치와 테마로 됐다
-- 바꾼 코드로 `chapel_shrine`을 다시 만들어 재질과 빛이 전과 같은 것을 화면으로 확인했다(카메라 2곳). `plinth` 윗면을 고친 영향으로 식물 몇 포기의 자리는 바뀌었다
+- 바꾼 코드로 성당을 다시 만들어 재질과 빛이 전과 같은 것을 화면으로 확인했다(카메라 2곳). `plinth` 윗면을 고친 영향으로 식물 몇 포기의 자리는 바뀌었다
 
 ## 확인하지 않은 것
 
 - `dress`, `buttress`, `band`, 비스듬한 `plinth`는 Blender로 모델을 만드는 데까지 확인했다. Unreal 화면은 아직 보지 않았다. 같은 모양을 낱개 부품으로 쓴 요새는 화면으로 확인했다.
+- 부품 견본(`SceneFormat`)은 배치 검사만 했다. 만들어 보지는 않았다.
 - 이 기준으로 진짜 AI가 `scene make`를 끝까지 돌린 기록이 없다.
 - 부품이 석조 건물과 자연 중심이라, 현대 도시나 가구가 있는 실내에는 부품이 더 필요하다.
 - 길이 막히지 않는지 검사하지 않는다. 다른 그래픽카드의 성능은 재지 않았다.
@@ -134,9 +137,8 @@ blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene
 | 순위 | 할 일 | 지금 상태 |
 |---|---|---|
 | 1 | 조각 디테일 | 기둥머리의 잎과 부러진 기둥 윗면이 뭉개져 보인다. 창틀 모서리의 무늬가 늘어난다 |
-| 2 | 빛의 연출 | `chapel_shrine`은 고르게 밝아 시선이 주인공에 모이지 않는다. 위 기준 1과 2를 적용한다 |
-| 3 | 이야기가 있는 소품 | 부서진 의자, 쇠촛대, 부조, 바닥 문양, 흘러내린 촛농이 없다 |
-| 4 | 벽의 변화 | 물 자국과 얼룩(`Stain`), 장식 띠는 부품으로 있다. 균열과 빠진 돌은 없다 |
-| 5 | 반응하는 환경과 소리 | 걸어도 물이 튀거나 풀이 밀리지 않고, 환경음이 없다. 걷는 캐릭터가 생긴 뒤에 한다 |
+| 2 | 이야기가 있는 소품 | 부서진 의자, 쇠촛대, 부조, 바닥 문양, 흘러내린 촛농이 없다 |
+| 3 | 벽의 변화 | 물 자국과 얼룩(`Stain`), 장식 띠는 부품으로 있다. 균열과 빠진 돌은 없다 |
+| 4 | 반응하는 환경과 소리 | 걸어도 물이 튀거나 풀이 밀리지 않고, 환경음이 없다. 걷는 캐릭터가 생긴 뒤에 한다 |
 
 그다음은 캐릭터·애니메이션이다.

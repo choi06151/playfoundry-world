@@ -1,6 +1,6 @@
 """Layout + theme + scans -> meshes and scene.json for Adapters/Unreal/import_scene.py. Blender 5.x.
 
-blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene.py -- Templates/Scenes/chapel_shrine.json Workspace/Scans <output folder> [detail 1]
+blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene.py -- <project>/Specs/Scenes/<name>.json Workspace/Scans <output folder> [detail 1]
 detail 2 halves the mesh spacing work: quicker, for trying out a layout. Another place is another layout file, another look another theme file."""
 import json
 import math
