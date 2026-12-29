@@ -30,7 +30,7 @@ blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene
 
 ## 배치 파일
 
-단위는 미터. x는 오른쪽, y는 앞, z는 위다. 가까운 것을 복사해 시작한다: 폐허 성당 `chapel_shrine.json`, 눈 덮인 산 요새 `snow_keep.json`, 같은 요새의 비 오는 밤 `rain_keep.json`.
+단위는 미터. x는 오른쪽, y는 앞, z는 위다. 형식은 `chapel_shrine.json`에서 본다. 장소는 새로 짓는다.
 
 | 항목 | 뜻 |
 |---|---|
@@ -43,9 +43,11 @@ blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene
 
 | 부품 | 필수 값 | 선택 값 |
 |---|---|---|
-| `wall` | `from` `to` `height` `age` | `break`(무너진 곳), `openings`(창·문, `tracery` 창살), `crenel`(성벽 톱니 `stone` `gap` `deep`, 무너진 벽에는 못 쓴다), `step`. 걷는 방향의 왼쪽이 앞면이다 |
+| `wall` | `from` `to` `height` `age` | `break`(무너진 곳), `openings`(창·문, `tracery` 창살), `crenel`(성벽 톱니 `stone` `gap` `deep`, 무너진 벽에는 못 쓴다), `dress`(버팀벽과 돌 띠를 한 번에. 아래 설명), `step`. 걷는 방향의 왼쪽이 앞면이다 |
 | `floor` | `x` `y` `age` | `z` `sink` `soil` `water` `role` `depth` `step` |
-| `step`, `plinth`, `column` | 위치, 크기, `age` | 기둥은 `broken` 높이 |
+| `step`, `plinth`, `column` | 위치, 크기, `age` | 기둥은 `broken` 높이, `plinth`는 `turn`(도) |
+| `buttress` 버팀벽 | `at`(벽 앞면의 한 점) `face`(튀어나오는 방향) `height` `age` | `width` `out` `upper`(그 위 가는 단의 높이) |
+| `band` 돌 띠 | `from` `to`(벽과 같은 방향) `z` `age` | `size` `[내민 길이, 높이]`, `corbels`(까치발 간격 m) |
 | `model` | `name` `at` `scale` | `turn`, `lay`(눕히기), `far`(먼 배경, 충돌 없음), `ground: true`(그 자리의 바닥에 세운다. `at`의 z는 바닥에서의 높이), `lamp`(`up` `candela` `flame` `color`: 안에 켜진 불) |
 | `rubble` | `from` `spread` `height` `count` `age` | `rocks`. 물리 계산으로 쌓인다 |
 | `scatter`, `pebbles`, `grass` | `count` `x` `y`, `scatter`는 `names` `scale`도 | `edge`가 작을수록 벽 쪽에 모인다 |
@@ -56,6 +58,8 @@ blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene
 | `air` | `what`(`leaves`, `motes`, `snow`, `rain`) `count` `x` `y` `z` `scale` | 낙엽은 `cells` 필요. 비는 `splash`(바닥에 튀는 물방울 수)를 함께 준다. 20m 마당에서 3,600이면 가랑비, 9,000이면 폭우다 |
 | `mist` | `at` `size` `density` | 진하기는 1m당 값. 0.05쯤이 옅은 안개 |
 
+`dress`는 벽 하나를 꾸민다. `{"every": 4.5}`만 써도 창과 문, 무너진 곳을 피해 4.5m마다 버팀벽이 서고 벽 위쪽에 까치발 달린 돌 띠가 둘린다. `every: 0`이면 띠만 두른다. `bands`(띠의 높이 목록), `corbels`, `width`, `out`, `height`로 바꾼다.
+
 ## 테마 파일
 
 | 항목 | 뜻 |
@@ -64,19 +68,39 @@ blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene
 | `models` | 쓸 수 있는 모델 목록 |
 | `look` | 재질별 `Tint` `Saturation` `Wet` `Growth` `Dirt`, `Settled`(위를 보는 면에 `moss` 스캔이 쌓이는 정도. `moss`를 눈 스캔으로 하면 눈이 된다. 1쯤에서 시작), `Damp`(비에 젖은 정도. 벽은 0.4, 바닥은 0.6쯤. 높으면 벽이 유리처럼 반짝인다), `Stain`(벽의 물 자국과 큰 얼룩. 넓은 벽은 1), 움직임 `Sway`(흔들림 cm) `Flutter`(잎 떨림) `Wave`(천 물결 cm) |
 | `light` | `sky` `fog` `exposure` `wind` `clouds`(구름 그림자) `ripples` `volumetric_clouds` 등. 기본값은 `import_scene.py`의 `LIGHT` |
-| `light`의 카메라 | `focus`(초점 거리 m, 0이면 흐림 없음) `aperture`(작을수록 많이 흐림) `grain`(필름 입자) `fringe`(색수차) `flare` `bloom` `vignette` `shadows` `highlights`(그늘과 밝은 곳의 색) `local_contrast`(1보다 작으면 그늘과 하늘이 함께 보인다). 약하게 쓴다. `rain_keep`의 값에서 시작한다 |
+| `light`의 카메라 | `focus`(초점 거리 m, 0이면 흐림 없음) `aperture`(작을수록 많이 흐림) `grain`(필름 입자) `fringe`(색수차) `flare` `bloom` `vignette` `shadows` `highlights`(그늘과 밝은 곳의 색) `local_contrast`(1보다 작으면 그늘과 하늘이 함께 보인다). 약하게 쓴다. 시작할 값은 아래 "빛의 출발점"에 있다 |
 
 한 부품은 점 300만 개, 흩뿌리는 물건은 모두 합쳐 2만 개까지다. 넓은 벽과 바닥은 `step`을 키운다. 높이 지도가 빈 스캔은 거절한다. 다른 이름을 고른다.
 
-## 좋은 재질만으로는 부족하다
+## 품질 기준
 
-`snow_keep`의 첫 판은 재질이 사실적인데도 감탄이 나오지 않았다. 고친 순서대로 적는다.
+장소가 바뀌어도 지키는 기준이다. 배경을 베끼는 것이 아니라 **이 기준을 새 장소에 적용한다.** `scene_check.py`가 배치에서, `scene make`가 찍은 화면에서 이 기준을 다시 확인한다.
 
-1. **시선이 갈 곳을 하나 정한다.** 문, 석상, 탑이 모두 같은 밝기면 볼 것이 없다. 가장 밝고 따뜻한 빛을 그곳에만 둔다.
-2. **전체를 어둡게 하고 그곳을 밝힌다.** 해를 낮추고(`rain_keep`은 1,900 lux) 안개를 옅게 한다. 안개가 짙으면 어두운 곳이 허옇게 떠서 깊이가 사라진다.
-3. **큰 벽과 작은 돌 사이의 크기를 채운다.** 버팀벽(좁은 `wall` 3장), 돌 띠와 까치발(가늘고 긴 `plinth`), 문 옆 `column`, 처마 밑 등. 벽 하나가 5m 넘게 비어 있으면 상자로 보인다.
-4. **비친 상을 쓴다.** 젖은 바닥과 물은 불빛을 한 번 더 보여 준다.
-5. **카메라를 낮추고 비껴 세운다.** 앞쪽 구석에 등불이나 석상을 걸치면 깊이가 생긴다.
+1. **시선이 갈 곳을 하나 정한다.** 가장 밝고 따뜻한 빛을 그곳에만 둔다. 모두 같은 밝기면 볼 것이 없다.
+2. **전체를 어둡게 하고 그곳을 밝힌다.** 안개를 옅게 한다. 짙으면 어두운 곳이 허옇게 떠서 깊이가 사라진다. 특정한 곳만 뿌옇게 할 때는 `mist`를 쓴다.
+3. **큰 것과 작은 것 사이의 크기를 채운다.** 5m 넘게 빈 벽은 상자로 보인다. 벽에는 `dress`, `buttress`, `band`, `column`, 창과 문, `ivy`, `banner`를 쓴다. 자연에는 절벽과 자갈 사이에 바위, 뿌리, 쓰러진 나무를 둔다.
+4. **표면이 날씨에 답하게 한다.** 넓은 벽에는 `Stain`, 비에는 `Damp`와 `splash`, 눈·모래·먼지에는 `Settled`. 젖은 바닥과 물은 불빛을 한 번 더 보여 준다.
+5. **카메라를 1~1.7m로 낮추고 비껴 세운다.** 한쪽 앞에 등불, 석상, 돌무더기를 걸치면 깊이가 생긴다.
+6. **사방을 닫는다.** 시작 위치에서 어느 쪽을 봐도 벽이나 먼 배경(`far`)이 있어야 한다.
+7. **움직이게 한다.** 떠다니는 것(`air`)과 함께 물, 안개, 흔들리는 풀이나 천을 둔다.
+
+### 빛의 출발점
+
+화면으로 확인한 값이다. 가까운 줄에서 시작해 조금씩 바꾼다. 해를 낮추면 `exposure`도 함께 올린다.
+
+| 때 | `sun.lux` | `exposure` | `sky` | `fog` / `fog_falloff` | `contrast` | `temperature` | 해의 색 |
+|---|---|---|---|---|---|---|---|
+| 맑게 갠 낮, 햇살 | 9,000 | -8.35 | 2.3 | 0.035 / 0.25 | 1.1 | 6100 | 1.0, 0.88, 0.72 |
+| 눈밭, 낮은 해 | 9,500 | -8.8 | 2.5 | 0.02 / 0.12 | 1.1 | 5500 | 1.0, 0.86, 0.7 |
+| 비 오는 저녁, 등불이 주인공 | 1,900 | -6.8 | 2.2 | 0.022 / 0.12 | 1.16 | 6000 | 0.8, 0.9, 1.0 |
+
+어두운 장면의 등불은 작은 것이 1,500 candela, 주인공 옆의 큰 것이 4,500, 불 켜진 방이 700~2,600, 멀리 있는 창이 6,500쯤이다. 색은 `[1.0, 0.56, 0.24]`.
+
+카메라: `focus` 주인공까지의 거리, `aperture` 2.8~3.5, `grain` 0.15~0.22, `fringe` 0.25~0.35, `flare` 0.35, `bloom` 0.65~0.75, `vignette` 0.5~0.6, `shadows` `[0.93, 1.0, 1.1]`, `highlights` `[1.05, 1.0, 0.94]`, `local_contrast` 0.85.
+
+### 조언
+
+`scene_check.py`는 잘못된 배치는 `MISFIT`으로 거절하고, 잘못은 아니지만 약해 보일 곳은 `ADVICE`로 알려 준다. 빈 벽, 따뜻한 빛이 없는 주 화면, 높은 카메라, 뚫린 지평선, 짙은 안개, 해와 맞지 않는 노출, 빠진 카메라 값 등이다. 이유가 있으면 따르지 않아도 된다.
 
 사람 크기의 캐릭터가 없으면 건물의 크기가 잘 느껴지지 않는다. 이것은 배경으로 해결되지 않는다.
 
@@ -88,7 +112,7 @@ blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene
 - 같은 카메라를 시간차로 두 번 찍어 화면의 약 58%가 달라짐 (마지막 배치 수정 전)
 - 처음 한 번은 Blender 약 5분. 돌 쌓기 결과는 스캔 폴더의 `settled_*.npy`에 저장해 다시 쓴다. Unreal은 파일이 바뀐 메시만 다시 가져온다
 
-`snow_keep`, `rain_keep`: 2026-12-29, RTX 4060 Laptop, Unreal 5.8.4, Blender 5.2.3. 에이전트가 화면을 보며 배치와 테마를 직접 썼다. `scene make`로 만든 것이 아니다.
+눈과 비가 오는 요새 두 장면: 2026-12-29, RTX 4060 Laptop, Unreal 5.8.4, Blender 5.2.3. 에이전트가 화면을 보며 배치와 테마를 직접 썼다. `scene make`로 만든 것이 아니다. 기준을 찾으려고 만든 것이라 이 저장소에는 넣지 않았다.
 
 - 메시 약 210개, 인스턴스 13,766개(눈)와 7,866개(비), 화면 삼각형 약 7,000만
 - 만드는 시간은 내려받기를 빼고 하나에 10~15분(새 메시를 모두 가져올 때)
@@ -98,7 +122,9 @@ blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene
 
 ## 확인하지 않은 것
 
-- 두 장소 모두 돌 건물이다. 부품이 석조 건물과 자연 중심이라, 현대 도시나 가구가 있는 실내에는 부품이 더 필요하다.
+- `dress`, `buttress`, `band`, 비스듬한 `plinth`는 Blender로 모델을 만드는 데까지 확인했다. Unreal 화면은 아직 보지 않았다. 같은 모양을 낱개 부품으로 쓴 요새는 화면으로 확인했다.
+- 이 기준으로 진짜 AI가 `scene make`를 끝까지 돌린 기록이 없다.
+- 부품이 석조 건물과 자연 중심이라, 현대 도시나 가구가 있는 실내에는 부품이 더 필요하다.
 - 길이 막히지 않는지 검사하지 않는다. 다른 그래픽카드의 성능은 재지 않았다.
 
 ## 더 올릴 곳
@@ -108,9 +134,9 @@ blender -b --factory-startup --python-exit-code 1 -P Adapters/Blender/scan_scene
 | 순위 | 할 일 | 지금 상태 |
 |---|---|---|
 | 1 | 조각 디테일 | 기둥머리의 잎과 부러진 기둥 윗면이 뭉개져 보인다. 창틀 모서리의 무늬가 늘어난다 |
-| 2 | 빛의 연출 | `chapel_shrine`은 고르게 밝아 시선이 주인공에 모이지 않는다. `rain_keep`에서 쓴 방법을 옮긴다 |
+| 2 | 빛의 연출 | `chapel_shrine`은 고르게 밝아 시선이 주인공에 모이지 않는다. 위 기준 1과 2를 적용한다 |
 | 3 | 이야기가 있는 소품 | 부서진 의자, 쇠촛대, 부조, 바닥 문양, 흘러내린 촛농이 없다 |
-| 4 | 벽의 변화 | 물 자국과 얼룩(`Stain`), 장식 띠는 요새에 넣었다. 균열과 빠진 돌은 없다 |
+| 4 | 벽의 변화 | 물 자국과 얼룩(`Stain`), 장식 띠는 부품으로 있다. 균열과 빠진 돌은 없다 |
 | 5 | 반응하는 환경과 소리 | 걸어도 물이 튀거나 풀이 밀리지 않고, 환경음이 없다. 걷는 캐릭터가 생긴 뒤에 한다 |
 
-두 번째 테마(눈 덮인 산 요새)는 만들었다. 그다음은 캐릭터·애니메이션이다.
+그다음은 캐릭터·애니메이션이다.

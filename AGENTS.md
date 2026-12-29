@@ -39,6 +39,8 @@ worldstudio doctor                        # 환경 확인
 
 `worldstudio agents run --runner claude --brief "..."`은 역할마다 별도의 Claude Code 세션을 띄운다. 에이전트는 스펙 변경과 판정만 제안하고, 생성과 파일 쓰기는 코드가 한다. 역할별로 바꿀 수 있는 값은 `worldstudio agents roles`로 본다. 자세한 내용은 `Docs/Architecture/AGENTS.md`에 있다.
 
+사실적인 Unreal 배경을 만들 때는 먼저 `.claude/skills/scan-scene/SKILL.md`를 따른다. 특정 장소의 배치와 테마는 게임 프로젝트에 두고 `Templates`에는 넣지 않는다.
+
 직접 작업할 때의 순서: 스펙 → `graybox` → 검사 통과 → `generate` 또는 `decorate` → `export` → 스크린샷 확인.
 
 ## 코드 규칙

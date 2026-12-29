@@ -68,7 +68,7 @@ Output/<이름>/
 | .NET | `StudioPipeline.Run(spec)` (코어), `StudioApi` (파일 저장 포함) |
 | Unity 에디터 | `Window > World Studio` |
 | Unity 실행 중 | `WorldStudioRuntimeLevel` 컴포넌트 |
-| Claude Code | `.claude/agents/` 17개 역할, `.claude/skills/` 46개 스킬 |
+| Claude Code | `.claude/agents/` 17개 역할, `.claude/skills/` 47개 스킬 |
 
 ## 문서
 

@@ -79,6 +79,8 @@ def slab(kit, p, age, d):
         s = 1 + np.maximum(o, -half * .98) / half if o < -.3 else 1          # a long block closes over its short side first
         P[j, :, :2] = c + (ring - c) * s if o < -.3 else ring + out * o
         P[j, :, 2] = z0 + z
+    if turn := math.radians(p.get("turn", 0)):                 # only a plinth can stand askew
+        P[..., :2] = c + (P[..., :2] - c) @ np.array([[math.cos(turn), math.sin(turn)], [-math.sin(turn), math.cos(turn)]])
     across = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
     if p["part"] == "plinth" or min(x1 - x0, y1 - y0) < 2.2:
         return [K.worn(kit, p["part"], "trim", P, run, across, age, .010, joint=.95, away=np.array([*c, z0 - 1]))]
