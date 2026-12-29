@@ -17,14 +17,15 @@
 |---|---|
 | `generate`, `graybox` | `--spec` \| `--type` \| `--text`, `--seed`, `--candidates`, `--name`, `--out`, `--detach` |
 | `evaluate`, `playtest` | `--input`, `--spec` |
-| `decorate` | `--input`, `--style` |
+| `decorate` | `--input`, `--style`, `--look plain\|stylized\|cartoon` |
+| `preview` | `--input`, `--out`, `--view overview\|look` |
 | `repair` | `--input` |
 | `compare` | `--input <폴더>`, `--spec`, `--out` |
 | `export` | `--engine unity\|unreal\|blender`, `--input`, `--overwrite` |
 | `requests` | `--input`, `--submit` |
 | `jobs` | `list`, `status\|cancel\|retry\|resume <id>` |
 | `agents` | `run --brief\|--spec --runner --rounds --budget-usd`, `status <id>`, `roles` |
-| `spec`, `validate-spec`, `schemas`, `list`, `preview`, `algo`, `doctor`, `manifest`, `mcp` | `worldstudio help` 참고 |
+| `spec`, `validate-spec`, `schemas`, `list`, `algo`, `doctor`, `manifest`, `mcp` | `worldstudio help` 참고 |
 
 `--input`은 산출물 폴더, `map_data.json`, 산출물 ID 중 하나다.
 

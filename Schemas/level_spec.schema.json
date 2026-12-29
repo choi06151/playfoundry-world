@@ -377,6 +377,10 @@
           "type": "string",
           "description": "Profile id in Profiles/ArtStyle. Null = derived from art_style."
         },
+        "look": {
+          "type": "string",
+          "description": "plain | stylized | cartoon. Null = the look of the style profile (plain when it has none)."
+        },
         "time_of_day": {
           "type": "string",
           "enum": [

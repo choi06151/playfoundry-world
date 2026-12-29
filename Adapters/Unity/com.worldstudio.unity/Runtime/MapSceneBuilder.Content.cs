@@ -47,7 +47,7 @@ namespace WorldStudio.UnityAdapter
                     go = new GameObject(name);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;
                     var r = go.AddComponent<MeshRenderer>();
-                    r.sharedMaterial = _mats.Palette();
+                    r.sharedMaterial = shape.Flat ? _mats.PaletteFlat() : _mats.Palette();
                     r.shadowCastingMode = shape.NoShadow ? ShadowCastingMode.Off : ShadowCastingMode.On;
                     t.Height = shape.Height; t.Radius = shape.Radius; t.Flat = shape.Flat;
                 }
@@ -71,6 +71,8 @@ namespace WorldStudio.UnityAdapter
                 Template t = GetTemplate(p.Kind, p.Type ?? p.Kind);
                 GameObject go = _backend.Spawn(t.Go, g);
                 go.name = p.Id ?? p.Kind;
+                if (!t.Builtin && _mats.Look != null)
+                    foreach (var r in go.GetComponentsInChildren<Renderer>(true)) { var own = r.sharedMaterials; for (int i = 0; i < own.Length; i++) own[i] = _mats.Restyle(own[i]); r.sharedMaterials = own; }
                 go.SetActive(true);
                 var tr = go.transform;
                 tr.localPosition = Conv.ToScene(_map, p.Position);
@@ -184,7 +186,8 @@ namespace WorldStudio.UnityAdapter
                 var p = g.AddComponent<Light>();
                 p.type = LightType.Point; p.color = Conv.FromLinear(d.Color, new Color(1, 0.7f, 0.4f)); p.intensity = (float)d.Intensity; p.range = (float)d.Range;
                 // six shadow faces per point light: keep a handful
-                p.shadows = d.Shadows && shadowed++ < 4 ? LightShadows.Soft : LightShadows.None;
+                // and none in a stylized map: a lamp above a figure would cut its own pool of light into blocks
+                p.shadows = d.Shadows && _mats.Look == null && shadowed++ < 4 ? LightShadows.Soft : LightShadows.None;
             }
 
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();

@@ -7,7 +7,7 @@
 | 전체 생성 | `generate` | `generate_map` 등 | 산출물 |
 | 검사, 점수 | `evaluate` | `validate_map`, `evaluate_map` | `qa_report`, `score_card` |
 | 봇 플레이 | `playtest` | `run_playtest` | `playtest_report` |
-| 장식 다시 | `decorate` | `place_assets` | 새 산출물 |
+| 장식 다시, 스타일라이즈드·카툰 | `decorate` | `place_assets` | 새 산출물 |
 | 적·보상 다시 | 없음 | `place_encounters` | 새 산출물 |
 | 수리 | `repair` | `repair_map` | 새 산출물 |
 | 후보 비교 | `compare` | `compare_map_candidates` | 순위, HTML |

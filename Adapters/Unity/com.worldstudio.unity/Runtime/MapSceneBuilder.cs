@@ -29,7 +29,10 @@ namespace WorldStudio.UnityAdapter
             _opt = options ?? new BuildOptions();
             _backend = _opt.Backend ?? (_opt.Backend = new RuntimeBackend());
             _style = StylePalette.For(map.Theme, map.ArtStyle);
-            _mats = new MaterialLibrary(_style, _backend);
+            var look = Conv.Is2D(map) ? null : map.Look;
+            if (look != null) _style.Apply(look);
+            _mats = new MaterialLibrary(_style, _backend, look);
+            _props.Look = look;
         }
 
         public static BuildResult Build(MapData map, BuildOptions options = null, Transform parent = null)
@@ -63,6 +66,7 @@ namespace WorldStudio.UnityAdapter
                 if (_map.Voxels != null) BuildVoxels();
                 if (_map.Platforms != null) BuildPlatforms();
                 if (_map.CubeWorld != null) BuildCubeWorld();
+                if (_mats.Look != null) BuildDressing();
             }
             BuildPlacements();
             if (_opt.CreateLighting) BuildLighting();
@@ -86,6 +90,14 @@ namespace WorldStudio.UnityAdapter
             var b = new Bounds(); bool any = false;
             foreach (var r in root.GetComponentsInChildren<Renderer>()) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
             foreach (var t in root.GetComponentsInChildren<Terrain>()) { var tb = new Bounds(t.transform.position + t.terrainData.size / 2, t.terrainData.size); if (!any) { b = tb; any = true; } else b.Encapsulate(tb); }
+            return b;
+        }
+
+        /// <summary>Mesh buffer in the look of the level.</summary>
+        private MeshBuf NewBuf(Slot? colour = null)
+        {
+            var b = new MeshBuf { Soft = _mats.Look != null }; if (b.Soft) b.Exaggeration = (float)_mats.Look.Exaggeration;
+            if (colour.HasValue) b.PaletteUV = StylePalette.UV(colour.Value);
             return b;
         }
 
@@ -136,9 +148,9 @@ namespace WorldStudio.UnityAdapter
                 string room = g.Key.Substring(0, g.Key.IndexOf('|')), kind = g.Key.Substring(room.Length + 1);
                 Transform rt;
                 if (!rooms.TryGetValue(room, out rt)) rooms[room] = rt = Child(geo, room);
-                var buf = new MeshBuf();
+                var buf = NewBuf();
                 foreach (var b in g.Value) buf.WorldBox(b.Center.V(), b.Size.V(), (float)b.Yaw, MaterialLibrary.MetresPerTile, kind == "floor" || kind == "wall" || kind == "stair" || kind == "pillar");
-                var go = MeshObject(rt, room + "_" + kind, buf.ToMesh(kind, true), _mats.Surface(kind));
+                var go = MeshObject(rt, room + "_" + kind, buf.ToMesh(kind, true), _mats.Ground(kind));
                 if (kind == "ceiling" && !ceilings) go.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                 BoxColliders(go, g.Value);
                 if (!Walkable(kind))
@@ -221,7 +233,7 @@ namespace WorldStudio.UnityAdapter
 
         private void AddDoor(Transform parent, Vector3 center, Vector3 size, float yaw, string edge, string requires, string kind, bool open)
         {
-            var buf = new MeshBuf();
+            var buf = NewBuf();
             string look = kind == "secret" ? "wall" : kind == "locked" ? "door_locked" : kind == "gate" ? "door_gate" : "door";
             if (kind == "gate")
             {
@@ -248,6 +260,29 @@ namespace WorldStudio.UnityAdapter
             if (Application.isPlaying) UnityEngine.Object.Destroy(t.gameObject); else UnityEngine.Object.DestroyImmediate(t.gameObject);
         }
 
+        // ------------------------------------------------------------------ dressing
+
+        /// <summary>Rounded stones over the graybox (core, Dresser). Pictures only: no colliders, so walking is exactly as checked.</summary>
+        private void BuildDressing()
+        {
+            var d = Dresser.Build(_map);
+            foreach (string r in d.Dropped) _res.Warnings.Add("Dressing rule '" + r + "' left out: more than " + _mats.Look.DressingTriangles + " triangles.");
+            if (_map.Terrain != null) _res.Warnings.Add("The ground of this map keeps the URP terrain shader; only what stands on it is stylized.");
+            if (d.Pieces.Count == 0) return;
+            var parent = Child(_root, "Dressing"); var bufs = new SortedDictionary<string, MeshBuf>(StringComparer.Ordinal);
+            foreach (var p in d.Pieces)
+            {
+                string key = Mathf.FloorToInt((float)p.Center.X / _opt.ChunkSize) + "_" + Mathf.FloorToInt((float)p.Center.Z / _opt.ChunkSize) + "|" + p.Slot; MeshBuf b;
+                if (!bufs.TryGetValue(key, out b)) bufs[key] = b = NewBuf();
+                bool foot = p.Rule == "base" || p.Rule == "frame"; b.Add(p.Mesh(_map.Seed), p.Center.V(), (float)p.Yaw, (float)p.Shade, foot, !foot);
+            }
+            foreach (var kv in bufs)
+            {
+                string slot = kv.Key.Substring(kv.Key.IndexOf('|') + 1), name = "dress_" + kv.Key.Replace('|', '_');
+                var go = MeshObject(parent, name, kv.Value.ToMesh(name, false), slot == "floor" ? _mats.Ground(slot) : _mats.Surface(slot));
+            }
+        }
+
         // ------------------------------------------------------------------ platforms
 
         private void BuildPlatforms()
@@ -257,10 +292,10 @@ namespace WorldStudio.UnityAdapter
             {
                 string look = p.Kind == "start" || p.Kind == "checkpoint" || p.Kind == "goal" || p.Kind == "optional" ? "platform_" + p.Kind : "platform";
                 Vector3 size = p.Size.V();
-                var buf = new MeshBuf();
+                var buf = NewBuf();
                 buf.WorldBox(new Vector3(0, -size.y / 2, 0), size, 0, MaterialLibrary.MetresPerTile, false);
                 // a darker keel makes height differences readable from above
-                var keel = new MeshBuf { PaletteUV = StylePalette.UV(Slot.StoneDark) };
+                var keel = NewBuf(Slot.StoneDark);
                 float kr = Mathf.Min(size.x, size.z) * 0.5f, kh = Mathf.Clamp(kr * 1.1f, 0.6f, 2.2f);
                 keel.M = Matrix4x4.Translate(new Vector3(0, -size.y - kh, 0));
                 keel.Prism(Vector3.zero, kr * 0.15f, kr * 0.85f, kh, 7);
@@ -363,7 +398,7 @@ namespace WorldStudio.UnityAdapter
             double min = double.MaxValue;
             foreach (double v in h.Heights) min = Math.Min(min, v);
             if (h.WaterLevel <= min) return;
-            var buf = new MeshBuf();
+            var buf = NewBuf();
             const int k = 8;
             for (int z = 0; z < k; z++) for (int x = 0; x < k; x++)
                 {
@@ -498,7 +533,7 @@ namespace WorldStudio.UnityAdapter
             var pos = new Dictionary<string, Vector3>();
             foreach (var s in c.Slots) pos[s.Id] = s.Position.V();
             var faces = new Transform[6];
-            var core = new MeshBuf { PaletteUV = StylePalette.UV(Slot.StoneDark) };
+            var core = NewBuf(Slot.StoneDark);
             core.Box(Vector3.zero, Vector3.one * (edge - thick * 2f));
             MeshObject(parent, "Core", core.ToMesh("Core", false), _mats.Palette());
 
@@ -514,7 +549,7 @@ namespace WorldStudio.UnityAdapter
                     faces[s.Face].localPosition = up * edge / 2;
                     _res.CubeFaces.Add(faces[s.Face].gameObject);
                 }
-                var tile = new MeshBuf();
+                var tile = NewBuf();
                 Color biome = _style.Natural(s.Biome);
                 var mat = _mats.Swatches("Biome_" + (s.Biome ?? "none"), new[] { biome, Color.Lerp(biome, Color.black, 0.35f), Color.Lerp(_style.Natural("path"), biome, 0.2f), _style[Slot.GlowDanger] }, new[] { false, false, false, true });
                 Func<int, Vector2> uv = i => new Vector2((i + 0.5f) / 4, 0.5f);
@@ -549,7 +584,7 @@ namespace WorldStudio.UnityAdapter
                 Fences(go.transform, s, q, pos, size, up);
                 if (s.HasCoreGate)
                 {
-                    var g = new MeshBuf { PaletteUV = StylePalette.UV(c.CoreOpen ? Slot.GlowGoal : Slot.GlowDanger) };
+                    var g = NewBuf(c.CoreOpen ? Slot.GlowGoal : Slot.GlowDanger);
                     g.Prism(new Vector3(0, 0.08f, 0), pw * 0.8f, pw * 0.8f, 0.05f, 20);
                     g.PaletteUV = StylePalette.UV(Slot.Stone);
                     for (int i = 0; i < 4; i++) g.Box(new Vector3((i & 1) == 0 ? -pw : pw, 1.6f, (i & 2) == 0 ? -pw : pw), new Vector3(0.6f, 3.2f, 0.6f));
@@ -562,7 +597,7 @@ namespace WorldStudio.UnityAdapter
         private void Fences(Transform tile, CubeSlot s, Quaternion q, Dictionary<string, Vector3> pos, float size, Vector3 up)
         {
             if (s.Linked == null) return;
-            var buf = new MeshBuf(); var boxes = new List<GrayBox>();
+            var buf = NewBuf(); var boxes = new List<GrayBox>();
             for (int k = 0; k < 4; k++)
             {
                 if (s.Linked[k] == 1) continue;

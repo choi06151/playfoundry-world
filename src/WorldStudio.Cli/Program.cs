@@ -41,10 +41,10 @@ namespace WorldStudio.Cli
               graybox  --spec <file>                        structure and gameplay only
               evaluate --input <folder|map_data.json> [--spec <file>] [--no-playtest] [--write]
               playtest --input <folder|map_data.json> [--write]
-              decorate --input <...> [--style <profile>]    new artifact with another environment
+              decorate --input <...> [--style <profile>] [--look plain|stylized|cartoon]    new artifact with another environment
               repair   --input <...>                        new artifact with automatic repairs
               compare  --input <folder of maps> [--spec <file>]
-              preview  --input <...> [--out file.png]
+              preview  --input <...> [--out file.png] [--view overview|look]    look: pictures of a stylized map into folder --out, no engine needed
               export   --engine unity --input <...> [--overwrite] [--detach]
               export   --engine unreal|blender --input <...>
               spec     --text "<brief>" [--out file.json]   draft a spec and list its assumptions
@@ -121,10 +121,10 @@ namespace WorldStudio.Cli
                         if (a.Command == "playtest") return Print(a, new JObject { ["passed"] = r.Playtest.Passed, ["player_source"] = r.Playtest.PlayerSource, ["runs"] = Verdict(r)["playtest"] }, r.Playtest.Passed ? 0 : 1);
                         return Print(a, Verdict(r), r.Success ? 0 : 1);
                     }
-                case "decorate": { a.Allow("input", "spec", "style"); var o = api.Decorate(ArtifactStore.Load(st, a.Need("input"), a.Get("spec")), a.Get("style")); return Print(a, api.Summary(o), o.Result.Success ? 0 : 1); }
+                case "decorate": { a.Allow("input", "spec", "style", "look"); var o = api.Decorate(ArtifactStore.Load(st, a.Need("input"), a.Get("spec")), a.Get("style"), look: a.Get("look")); return Print(a, api.Summary(o), o.Result.Success ? 0 : 1); }
                 case "repair": { a.Allow("input", "spec"); var o = api.Repair(ArtifactStore.Load(st, a.Need("input"), a.Get("spec"))); return Print(a, api.Summary(o), o.Result.Success ? 0 : 1); }
                 case "compare": { a.Allow("input", "spec", "out"); var c = api.Compare(a.Need("input"), a.Get("spec")); var f = a.Get("out", Path.Combine(a.Need("input"), "comparison.html")); Studio.WriteAtomic(f, c.html); c.json["page"] = st.Rel(Path.GetFullPath(f)); return Print(a, c.json); }
-                case "preview": { a.Allow("input", "out"); var l = ArtifactStore.Load(st, a.Need("input")); var f = a.Get("out", l.Folder != null ? Path.Combine(l.Folder, "Preview/overview.png") : Path.ChangeExtension(l.MapPath, ".png")); Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(f))); File.WriteAllBytes(f, PreviewRenderer.Render(l.Map)); return Print(a, new JObject { ["preview"] = st.Rel(Path.GetFullPath(f)) }); }
+                case "preview": { a.Allow("input", "out", "view"); var l = ArtifactStore.Load(st, a.Need("input")); if (a.Get("view", "overview") is var view && view is not ("overview" or "look")) throw new UserException("--view must be overview or look."); if (view == "look") return Print(a, LookPictures(st, l, a.Get("out"))); var f = a.Get("out", l.Folder != null ? Path.Combine(l.Folder, "Preview/overview.png") : Path.ChangeExtension(l.MapPath, ".png")); Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(f))); File.WriteAllBytes(f, PreviewRenderer.Render(l.Map)); return Print(a, new JObject { ["preview"] = st.Rel(Path.GetFullPath(f)) }); }
                 case "export":
                     {
                         a.Allow("engine", "input", "overwrite", "detach"); var input = a.Need("input"); switch (a.Get("engine", "unity"))
@@ -163,6 +163,14 @@ namespace WorldStudio.Cli
                 case "manifest": Console.WriteLine(Studio.ReadText(Path.Combine(st.Root, "STUDIO_MANIFEST.json"))); return 0;
                 default: throw new UserException($"Unknown command '{a.Command}'. Run 'worldstudio help'.");
             }
+        }
+
+        /// <summary>Pictures of a stylized map without an engine: start, middle of the route, boss or landmark.</summary>
+        private static JObject LookPictures(Studio st, LoadedLevel l, string dir)
+        {
+            dir ??= l.Folder != null ? Path.Combine(l.Folder, "Preview") : Path.GetDirectoryName(Path.GetFullPath(l.MapPath)); Directory.CreateDirectory(dir); var files = new JArray(); int i = 0;
+            try { foreach (var t in LookPreview.Targets(l.Map)) { var f = Path.Combine(dir, $"look_{++i}.png"); File.WriteAllBytes(f, LookPreview.Render(l.Map, t)); files.Add(st.Rel(Path.GetFullPath(f))); } } catch (SpecException e) { throw new UserException(e.Message); }
+            return new JObject { ["look"] = l.Map.Look.Id, ["previews"] = files, ["note"] = "Drawn without an engine: placements are stand-ins. Judge colour, silhouette and shape here, the final picture in Unity." };
         }
 
         public static JObject Catalogue(Studio st, string what)

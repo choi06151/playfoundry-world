@@ -123,6 +123,10 @@
     "lighting": {
       "$ref": "#/$defs/lighting_setup"
     },
+    "look": {
+      "$ref": "#/$defs/look_setup",
+      "description": "How adapters draw the map. Null = plain. Shapes that go with it come from Dresser."
+    },
     "stats": {
       "type": "object",
       "additionalProperties": {
@@ -797,6 +801,65 @@
           "items": {
             "$ref": "#/$defs/light_def"
           }
+        }
+      },
+      "additionalProperties": true
+    },
+    "look_setup": {
+      "type": "object",
+      "description": "How a finished map is drawn. Null in a map = the plain look. The look never changes where anything stands: the same checked map can be drawn plain, stylized or cartoon. \"cartoon\" is the stylized look with hard light steps and outlines, not a second pipeline.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "stylized | cartoon"
+        },
+        "shade_bands": {
+          "type": "integer",
+          "description": "Steps of light between shadow and full light."
+        },
+        "band_softness": {
+          "type": "number",
+          "description": "0 = hard step, 1 = the steps melt into a smooth ramp."
+        },
+        "shadow_tint": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Colour of shadowed surfaces, linear RGB. Shadows are tinted, never black."
+        },
+        "rim": {
+          "type": "number"
+        },
+        "gradient": {
+          "type": "number",
+          "description": "How much darker the foot of a wall or prop is than its top."
+        },
+        "outline": {
+          "type": "number",
+          "description": "Outline width in thousandths of the picture height. 0 = none."
+        },
+        "pattern": {
+          "type": "number",
+          "description": "Strength of painted surface patches. Fine grain is never used."
+        },
+        "exaggeration": {
+          "type": "number",
+          "description": "0 = straight and even, 1 = thick, tapered and crooked shapes."
+        },
+        "dressing_triangles": {
+          "type": "integer",
+          "description": "Upper limit for the triangles of the dressing."
+        },
+        "colors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "description": "Linear RGB of floor, wall, pillar, trim, accent; derived from the style profile."
         }
       },
       "additionalProperties": true

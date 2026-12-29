@@ -20,6 +20,8 @@ namespace WorldStudio.Core
             if (map.CubeWorld != null) CubeTopology.ApplyEnvironment(map);
             map.Stats["environment.props"] = map.Placements.Count(p => p.Kind == Kinds.Prop || p.Kind == Kinds.Landmark || p.Kind == Kinds.Decal);
             map.Stats["environment.vegetation"] = map.Placements.Count(p => p.Kind == Kinds.Vegetation);
+            map.Look = Looks.Resolve(spec, style);
+            if (map.Look != null) { Looks.Light(map.Look, map.Lighting); map.History.Add("look " + map.Look.Id); }
             map.History.Add("environment style " + style.Id + ", " + map.Stats["environment.props"] + " props, " + map.Lighting.Lights.Count + " lights");
         }
 
@@ -45,7 +47,7 @@ namespace WorldStudio.Core
         }
 
         /// <summary>Removes only what this stage added (its placements carry ref "env").</summary>
-        public static void Clear(MapData map) { map.Placements.RemoveAll(p => p.Ref == "env"); map.Lighting = null; }
+        public static void Clear(MapData map) { map.Placements.RemoveAll(p => p.Ref == "env"); map.Lighting = null; map.Look = null; }
 
         private static Placement Env(MapData map, string kind, string type, Vec3 p, double yaw, string room, double r, double h, bool blocks, double scale)
         {

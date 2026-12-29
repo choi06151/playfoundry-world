@@ -17,6 +17,7 @@ bash Tests/run.sh                         # 전체 테스트 (묶음별 병렬)
 bash Tests/run.sh AgentTests              # 묶음 하나
 python Tests/mcp_smoke.py                 # MCP 서버 확인
 python Tests/scene_tests.py               # 스캔 배경 배치 파일 검사
+python Tests/unity_offline.py             # Unity를 켜지 않고 어댑터 C#과 셰이더 컴파일
 python Tests/unity_tests.py               # Unity 안에서 재현성, 플레이 확인 (에디터 필요)
 worldstudio doctor                        # 환경 확인
 ```
@@ -40,6 +41,8 @@ worldstudio doctor                        # 환경 확인
 `worldstudio agents run --runner claude --brief "..."`은 역할마다 별도의 Claude Code 세션을 띄운다. 에이전트는 스펙 변경과 판정만 제안하고, 생성과 파일 쓰기는 코드가 한다. 역할별로 바꿀 수 있는 값은 `worldstudio agents roles`로 본다. 자세한 내용은 `Docs/Architecture/AGENTS.md`에 있다.
 
 사실적인 Unreal 배경을 만들 때는 먼저 `.claude/skills/scan-scene/SKILL.md`를 따른다. 특정 장소의 배치와 테마는 게임 프로젝트에 두고 `Templates`에는 넣지 않는다.
+
+스타일라이즈드나 카툰 맵은 `.claude/skills/stylized-look/SKILL.md`를 따른다.
 
 직접 작업할 때의 순서: 스펙 → `graybox` → 검사 통과 → `generate` 또는 `decorate` → `export` → 스크린샷 확인.
 

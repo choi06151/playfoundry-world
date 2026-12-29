@@ -90,6 +90,8 @@ public static class SpecLoader
         sp.LevelName = char.ToUpperInvariant(sp.MapType[0]) + sp.MapType[1..];
 
         if (Has("다크 판타지", "dark fantasy", "고딕", "gothic")) { sp.ArtStyle = "stylized_dark_fantasy"; } else if (Has("숲", "forest")) sp.ArtStyle = "stylized_forest"; else if (Has("네온", "neon", "추상")) sp.ArtStyle = "abstract_neon"; else { sp.ArtStyle = sp.MapType is MapTypes.Terrain or MapTypes.Voxel ? "stylized_nature" : sp.MapType is MapTypes.Parkour or MapTypes.CubeWorld ? "abstract_sky" : "stylized_dark_fantasy"; d.Assumptions.Add("art_style: not stated, using " + sp.ArtStyle); }
+        if (Has("카툰", "만화", "셀셰이딩", "셀 셰이딩", "cartoon", "toon", "cel shad", "cel-shad")) sp.Environment.Look = Looks.Cartoon; else if (Has("스타일라이즈", "stylized", "stylised")) sp.Environment.Look = Looks.Stylized;
+        else if (Has("실사", "사실적", "realistic", "photoreal")) d.Assumptions.Add("look: generated maps can be drawn plain, stylized or cartoon; realistic places are built from scans, see Docs/Guides/SCENES.md");
         sp.Theme = Has("성당", "cathedral") ? "ruined_cathedral" : Has("숲", "forest") ? "forest_ruins" : Has("설원", "snow") ? "snowfield" : Has("고대", "ancient") ? "ancient_ruins" : "default";
 
         var p = new PlayerProfile { Name = "from_brief", Source = "assumed" }; sp.PlayerProfile = p;

@@ -66,7 +66,7 @@ public static class ArtifactStore
         if (r.Qa != null) W("QA/qa_report.json", r.Qa);
         if (r.Playtest != null) W("QA/playtest_report.json", r.Playtest);
         if (r.Score != null) W("QA/score_card.json", r.Score);
-        if (spec.Output.Preview) { Directory.CreateDirectory(Path.Combine(dir, "Preview")); File.WriteAllBytes(Path.Combine(dir, "Preview/overview.png"), PreviewRenderer.Render(map)); if (r.Playtest != null) File.WriteAllBytes(Path.Combine(dir, "Preview/playtest.png"), PreviewRenderer.Render(map, r.Playtest)); }
+        if (spec.Output.Preview) { Directory.CreateDirectory(Path.Combine(dir, "Preview")); File.WriteAllBytes(Path.Combine(dir, "Preview/overview.png"), PreviewRenderer.Render(map)); if (LookPreview.Supports(map)) { var at = LookPreview.Targets(map); for (int i = 0; i < at.Count; i++) File.WriteAllBytes(Path.Combine(dir, $"Preview/look_{i + 1}.png"), LookPreview.Render(map, at[i])); } if (r.Playtest != null) File.WriteAllBytes(Path.Combine(dir, "Preview/playtest.png"), PreviewRenderer.Render(map, r.Playtest)); }
         W("QA/visual_report.md", Reports.Visual(map, spec, r)); W("README.md", Reports.Readme(map, spec, r)); W("QA/report.html", Reports.Html(map, spec, r));
         var requests = Assets.Requests(st, map, spec); if (requests.Count > 0) W("Environment/asset_requests.json", requests);
 

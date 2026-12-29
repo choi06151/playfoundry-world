@@ -26,7 +26,7 @@ public static class AgentRoles
         new("dungeon-generator", "design", ["/layout/algorithm", "/layout/room_min", "/layout/room_max", "/layout/corridor_width", "/layout/cell_size", "/layout/max_elevation_change", "/generation"], ["graph-grammar", "bsp-dungeon-generation", "delaunay-triangulation", "minimum-spanning-tree"], Dungeon),
         new("voxel-world-generator", "design", ["/voxel"], ["voxel-environment", "marching-cubes"], s => s.MapType == MapTypes.Voxel),
         new("tilemap-generator", "design", ["/tilemap"], ["wave-function-collapse", "unity-tilemap"], s => s.Dimension == "2D"),
-        new("environment-artist", "design", ["/environment/style_profile", "/environment/prop_density"], ["modular-environment-design", "environmental-storytelling"]),
+        new("environment-artist", "design", ["/environment/style_profile", "/environment/look", "/environment/prop_density"], ["modular-environment-design", "environmental-storytelling", "stylized-look"]),
         new("lighting-artist", "design", ["/environment/time_of_day", "/environment/weather"], ["lighting", "weather", "post-processing"]),
         new("optimization-engineer", "design", ["/performance"], ["performance-optimization"], s => s.TargetPlatform != "pc"),
         new("qa-agent", "review", [], ["map-validation"]),

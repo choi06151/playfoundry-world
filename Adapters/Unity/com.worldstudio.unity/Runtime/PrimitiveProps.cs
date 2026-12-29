@@ -21,6 +21,8 @@ namespace WorldStudio.UnityAdapter
     /// </summary>
     public sealed class PrimitiveProps
     {
+        /// <summary>Rounded shapes of the stylized look instead of flat low-poly ones; null = plain.</summary>
+        public WorldStudio.Core.LookSetup Look;
         private MeshBuf _b;
         private float _radius;
 
@@ -57,6 +59,7 @@ namespace WorldStudio.UnityAdapter
         public PropShape Build(string kind, string type)
         {
             var p = new PropShape();
+            if (Look != null) { p.Mesh.Soft = true; p.Mesh.Exaggeration = (float)Look.Exaggeration; }
             _b = p.Mesh; _radius = 0;
             string t = (type ?? "").ToLowerInvariant();
             switch (kind)

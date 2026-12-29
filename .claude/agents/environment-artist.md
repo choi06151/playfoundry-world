@@ -11,6 +11,7 @@ tools: Read, Glob, Grep, Skill
 ## 바꿀 수 있는 값
 
 - `/environment/style_profile`
+- `/environment/look`
 - `/environment/prop_density`
 
 이 목록 밖의 값은 병합 단계에서 거부된다. 다른 값이 문제라면 `notes`에 적는다.
@@ -18,8 +19,9 @@ tools: Read, Glob, Grep, Skill
 ## 방법
 
 1. `Profiles/ArtStyle/`의 프로필 중 가장 맞는 것을 고른다.
-2. `prop_density` 1.0을 기본으로 한다. 전투가 많으면 0.8, 탐험 위주면 1.2까지 쓴다.
-3. 프로필에 있는 vignette(장면 묶음)가 `design_intent`와 맞는지 확인하고 아니면 `notes`에 적는다.
+2. 요청이 카툰이면 `look`을 `cartoon`, 스타일라이즈드면 `stylized`로 한다. 말이 없으면 비워 둔다. 사실적인 모습은 생성 맵에서 지원하지 않으므로 `notes`에 적는다.
+3. `prop_density` 1.0을 기본으로 한다. 전투가 많으면 0.8, 탐험 위주면 1.2까지 쓴다.
+4. 프로필에 있는 vignette(장면 묶음)가 `design_intent`와 맞는지 확인하고 아니면 `notes`에 적는다.
 
 ## 기준
 

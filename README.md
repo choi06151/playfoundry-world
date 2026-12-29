@@ -27,6 +27,12 @@ worldstudio export --engine unity --input Output/My_Dungeon
 worldstudio generate --text "다크 판타지 던전, 방 15개, 보스룸, 상점, 비밀방, 빠른 대쉬"
 ```
 
+같은 맵을 `--look stylized`나 `--look cartoon`으로 다시 꾸밀 수 있다. 길과 적은 그대로이고 모양, 색, 빛만 바뀐다.
+
+```bash
+worldstudio decorate --input Output/<이름> --look cartoon
+```
+
 ## 만들 수 있는 맵
 
 | `map_type` | 내용 | 주요 알고리즘 |
@@ -68,12 +74,12 @@ Output/<이름>/
 | .NET | `StudioPipeline.Run(spec)` (코어), `StudioApi` (파일 저장 포함) |
 | Unity 에디터 | `Window > World Studio` |
 | Unity 실행 중 | `WorldStudioRuntimeLevel` 컴포넌트 |
-| Claude Code | `.claude/agents/` 17개 역할, `.claude/skills/` 47개 스킬 |
+| Claude Code | `.claude/agents/` 17개 역할, `.claude/skills/` 48개 스킬 |
 
 ## 문서
 
 - [설치](Docs/Guides/INSTALL.md), [사용 설명서](Docs/Guides/MANUAL.md)
-- [스캔 배경 만들기](Docs/Guides/SCENES.md) (Unreal, 고품질)
+- [스타일라이즈드·카툰 맵](Docs/Guides/STYLIZED.md) (Unity), [스캔 배경 만들기](Docs/Guides/SCENES.md) (Unreal, 사실적)
 - [구조](Docs/Architecture/OVERVIEW.md), [설계 결정](Docs/Architecture/DECISIONS.md), [멀티 에이전트](Docs/Architecture/AGENTS.md)
 - [API](Docs/Integration/API.md), [입출력 스키마](Docs/Integration/InputOutputSchemas.md), [기능 목록](Docs/Integration/Capabilities.md), [외부 의존성](Docs/Integration/ExternalDependencies.md), [어댑터 작성](Docs/Integration/AdapterGuide.md)
 - [테스트 맵 결과](Docs/TEST_MAPS.md), [알려진 문제](Docs/Troubleshooting/KNOWN_ISSUES.md), [라이선스](Docs/LICENSES.md)

@@ -99,6 +99,18 @@ namespace WorldStudio.UnityAdapter
             return p;
         }
 
+        /// <summary>Colours of a stylized map: large surfaces from the look, everything else clearer and never close to black.</summary>
+        public void Apply(WorldStudio.Core.LookSetup look)
+        {
+            for (int i = 0; i < Colors.Length; i++) Colors[i] = Clear(Colors[i]);
+            Color floor = Of(look, "floor"), wall = Of(look, "wall"), pillar = Of(look, "pillar"), accent = Of(look, "accent");
+            this[Slot.Floor] = this[Slot.Platform] = floor; this[Slot.Stair] = Color.Lerp(floor, Color.white, 0.08f); this[Slot.Wall] = wall; this[Slot.Ceiling] = Color.Lerp(wall, Color.black, 0.3f);
+            this[Slot.Stone] = this[Slot.Rock] = pillar; this[Slot.StoneDark] = Color.Lerp(Color.Lerp(pillar, floor, 0.4f), Color.black, 0.35f); this[Slot.Accent] = this[Slot.Cloth] = accent; Proto = false;
+        }
+        public static Color Of(WorldStudio.Core.LookSetup look, string name) { double[] c; return look.Colors != null && look.Colors.TryGetValue(name, out c) ? Conv.FromLinear(c, Color.grey) : Color.grey; }
+        /// <summary>More saturated and lifted out of black; greys stay grey.</summary>
+        public static Color Clear(Color c) { float h, s, v; Color.RGBToHSV(c, out h, out s, out v); return Color.HSVToRGB(h, Mathf.Clamp01(s * 1.25f), Mathf.Clamp01(0.12f + v * 0.92f)); }
+
         /// <summary>Colour of a voxel or biome from its name.</summary>
         public Color Natural(string name)
         {

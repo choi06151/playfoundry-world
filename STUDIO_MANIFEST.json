@@ -73,7 +73,7 @@
           "writes": "nothing"
         },
         "decorate": {
-          "description": "Redo the decoration of a map",
+          "description": "Redo the decoration of a map, optionally in a stylized or cartoon look; layout and content stay",
           "writes": "new artifact"
         },
         "repair": {

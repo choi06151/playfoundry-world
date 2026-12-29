@@ -255,6 +255,12 @@ namespace WorldStudio.Core
         public static void Visual(MapData map, LevelSpec spec, QaReport q, INavGraph nav)
         {
             q.Add(V, "lighting.present", map.Lighting != null, false, map.Lighting == null ? 0 : map.Lighting.Lights.Count, "setup exists", Evidence.Computed, "Lighting setup.", "redecorate");
+            if (map.Look != null)
+            {
+                var pal = LookColors.Problems(map.Look.Colors); q.Add(V, "look.colors", pal.Count == 0, false, pal.Count, "= 0", Evidence.Computed, pal.Count == 0 ? "Floor, walls and accent are told apart by brightness and colour." : string.Join("; ", pal));
+                var dress = Dresser.Build(map); var bad = Dresser.Problems(map, dress);
+                q.Add(V, "look.dressing_clear", bad.Count == 0, false, bad.Count, "= 0", Evidence.Computed, bad.Count == 0 ? dress.Pieces.Count + " dressing pieces (" + dress.Triangles + " triangles) stay out of the way" + (dress.Dropped.Count > 0 ? "; left out for the triangle limit: " + string.Join(", ", dress.Dropped) : "") + "." : "Dressing gets in the way: " + string.Join("; ", bad.Take(3)));
+            }
             var props = map.Placements.Where(p => p.Kind == Kinds.Prop || p.Kind == Kinds.Decal).ToList();
             if (props.Count > 0)
             {

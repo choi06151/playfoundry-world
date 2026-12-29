@@ -62,6 +62,7 @@ worldstudio jobs resume <id>                    # 끝난 후보는 다시 만들
 | 하고 싶은 일 | 명령 |
 |---|---|
 | 장식만 다시 | `decorate --input <폴더> --style forest_ruins` |
+| 스타일라이즈드·카툰으로 | `decorate --input <폴더> --look stylized` ([설명](STYLIZED.md)) |
 | 실패한 검사 수리 | `repair --input <폴더>` |
 | 손으로 고친 맵 검사 | `evaluate --input <폴더 또는 map_data.json>` |
 | 적과 보상만 다시 | MCP 도구 `place_encounters` |

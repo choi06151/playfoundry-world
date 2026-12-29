@@ -62,6 +62,8 @@ namespace WorldStudio.Core
         /// <summary>Material tints for adapters: floor, wall, pillar, trim, accent (linear RGB).</summary>
         public Dictionary<string, double[]> Palette { get; set; } = new Dictionary<string, double[]>();
         public string PathLightProp { get; set; } = "torch_wall";
+        /// <summary>Look used when the spec names none. Null = plain. Give an id and only what differs from its defaults.</summary>
+        public LookSetup Look { get; set; }
     }
 
     public static class Styles

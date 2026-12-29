@@ -42,6 +42,8 @@ namespace WorldStudio.Core
         public List<Encounter> Encounters { get; set; } = new List<Encounter>();
         public List<PuzzleDef> Puzzles { get; set; } = new List<PuzzleDef>();
         public LightingSetup Lighting { get; set; }
+        /// <summary>How adapters draw the map. Null = plain. Shapes that go with it come from <see cref="Dresser"/>.</summary>
+        public LookSetup Look { get; set; }
         /// <summary>Measured facts about the map (not scores).</summary>
         public SortedDictionary<string, double> Stats { get; set; } = new SortedDictionary<string, double>(StringComparer.Ordinal);
         /// <summary>Automatic design decisions and repairs, in order.</summary>

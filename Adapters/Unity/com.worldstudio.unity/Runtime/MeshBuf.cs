@@ -1,10 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using WorldStudio.Core;
 
 namespace WorldStudio.UnityAdapter
 {
-    /// <summary>Growable mesh with box / prism / sphere primitives. Every face is flat shaded and wound clockwise seen from outside.</summary>
+    /// <summary>
+    /// Growable mesh with box / prism / sphere primitives. Every face is flat shaded and wound clockwise seen from outside.
+    /// With <see cref="Soft"/> the same calls give the rounded shapes of the stylized look.
+    /// </summary>
     public sealed class MeshBuf
     {
         public readonly List<Vector3> V = new List<Vector3>();
@@ -16,8 +20,30 @@ namespace WorldStudio.UnityAdapter
         public Matrix4x4 M = Matrix4x4.identity;
         /// <summary>UV used by palette primitives (a texel centre of the palette texture).</summary>
         public Vector2 PaletteUV;
+        /// <summary>Bevelled boxes, smooth round bodies and the data the stylized shader needs (TEXCOORD2).</summary>
+        public bool Soft;
+        /// <summary>0..1: how much soft boxes taper and round bodies bulge.</summary>
+        public float Exaggeration = 0.6f;
+        /// <summary>Per vertex: brightness of the stone and height inside its shape. Filled by soft shapes; -1 = from the bounds of the whole mesh.</summary>
+        private readonly List<Vector2> _tone = new List<Vector2>();
 
         public int Triangles { get { return I.Count / 3; } }
+
+        /// <summary>Copies a rounded shape of the core.</summary>
+        /// <param name="ownHeight">The darker foot belongs to this shape rather than to the whole mesh.</param>
+        public void Add(SoftMesh s, Vector3 at, float yaw, float brightness = 1, bool ownHeight = false, bool noGradient = false)
+        {
+            Matrix4x4 m = M * Matrix4x4.TRS(at, Quaternion.Euler(0, yaw, 0), Vector3.one);
+            bool mirrored = m.determinant < 0; Pad(); int first = V.Count; float lo = float.MaxValue, hi = float.MinValue;
+            foreach (var v in s.V) { lo = Mathf.Min(lo, (float)v.Y); hi = Mathf.Max(hi, (float)v.Y); }
+            for (int i = 0; i < s.V.Count; i++)
+            {
+                V.Add(m.MultiplyPoint3x4(s.V[i].V())); N.Add(m.MultiplyVector(s.N[i].V()).normalized); UV.Add(PaletteUV); T.Add(new Vector4(1, 0, 0, 1));
+                _tone.Add(new Vector2(brightness, noGradient ? 1 : ownHeight ? ((float)s.V[i].Y - lo) / Mathf.Max(1e-5f, hi - lo) : -1));
+            }
+            for (int i = 0; i < s.I.Count; i += 3) { I.Add(first + s.I[i]); I.Add(first + s.I[i + (mirrored ? 2 : 1)]); I.Add(first + s.I[i + (mirrored ? 1 : 2)]); }
+        }
+        private void Pad() { while (_tone.Count < V.Count) _tone.Add(new Vector2(1, -1)); }
 
         public void Tri(Vector3 a, Vector3 b, Vector3 c, Vector3 outward)
         {
@@ -87,6 +113,11 @@ namespace WorldStudio.UnityAdapter
 
         public void Box(Vector3 c, Vector3 s)
         {
+            if (Soft)
+            {
+                float min = Mathf.Min(Mathf.Abs(s.x), Mathf.Min(Mathf.Abs(s.y), Mathf.Abs(s.z)));
+                if (min > 0.004f) { Add(SoftMesh.Block(new Vec3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z)), min * (0.18f + 0.1f * Exaggeration), 0.05 * Exaggeration), c, 0); return; }
+            }
             Vector3 h = s * 0.5f;
             Vector3 p000 = c + new Vector3(-h.x, -h.y, -h.z), p100 = c + new Vector3(h.x, -h.y, -h.z), p010 = c + new Vector3(-h.x, h.y, -h.z), p110 = c + new Vector3(h.x, h.y, -h.z),
                 p001 = c + new Vector3(-h.x, -h.y, h.z), p101 = c + new Vector3(h.x, -h.y, h.z), p011 = c + new Vector3(-h.x, h.y, h.z), p111 = c + new Vector3(h.x, h.y, h.z);
@@ -98,6 +129,8 @@ namespace WorldStudio.UnityAdapter
         /// <summary>Prism or frustum standing on <paramref name="foot"/>. top radius 0 gives a cone.</summary>
         public void Prism(Vector3 foot, float bottomRadius, float topRadius, float height, int sides, float twist = 0)
         {
+            // up to six sides are meant as edges: crystals, posts, roofs
+            if (Soft && sides > 6) { Add(SoftMesh.Turned(bottomRadius, topRadius, height, Mathf.Clamp(sides * 2, 14, 24), topRadius > 1e-4f && bottomRadius > 1e-4f ? 0.10 * Exaggeration : 0), foot, 0); return; }
             Vector3 up = Vector3.up * height;
             for (int i = 0; i < sides; i++)
             {
@@ -115,6 +148,7 @@ namespace WorldStudio.UnityAdapter
         /// <summary>Low-poly ellipsoid.</summary>
         public void Ball(Vector3 c, Vector3 r, int sides = 8, int rings = 5)
         {
+            if (Soft) { Add(SoftMesh.Ball(new Vec3(r.x, r.y, r.z), Mathf.Clamp(sides * 2, 14, 24), Mathf.Clamp(rings * 2, 8, 14)), c, 0); return; }
             for (int j = 0; j < rings; j++)
             {
                 float p0 = Mathf.PI * j / rings, p1 = Mathf.PI * (j + 1) / rings;
@@ -151,8 +185,22 @@ namespace WorldStudio.UnityAdapter
             m.SetNormals(N);
             m.SetUVs(0, UV);
             if (tangents) m.SetTangents(T);
+            if (Soft) m.SetUVs(2, Shape());
             m.SetTriangles(I, 0, true);
             return m;
+        }
+
+        /// <summary>Outline direction (average normal of all corners at one spot, so that the hull stays closed), brightness as its length, height in w.</summary>
+        private List<Vector4> Shape()
+        {
+            Pad(); var sum = new Dictionary<Vector3Int, Vector3>(); var l = new List<Vector4>(V.Count); float lo = float.MaxValue, hi = float.MinValue;
+            for (int i = 0; i < V.Count; i++) { var k = Vector3Int.RoundToInt(V[i] * 500); Vector3 s; sum.TryGetValue(k, out s); sum[k] = s + N[i]; lo = Mathf.Min(lo, V[i].y); hi = Mathf.Max(hi, V[i].y); }
+            for (int i = 0; i < V.Count; i++)
+            {
+                Vector3 d = sum[Vector3Int.RoundToInt(V[i] * 500)]; d = (d.sqrMagnitude < 1e-6f ? N[i] : d.normalized) * _tone[i].x;
+                l.Add(new Vector4(d.x, d.y, d.z, _tone[i].y >= 0 ? _tone[i].y : (V[i].y - lo) / Mathf.Max(1e-5f, hi - lo)));
+            }
+            return l;
         }
     }
 }

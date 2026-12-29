@@ -205,6 +205,8 @@ namespace WorldStudio.Core
     {
         /// <summary>Profile id in Profiles/ArtStyle. Null = derived from art_style.</summary>
         public string StyleProfile { get; set; }
+        /// <summary>plain | stylized | cartoon. Null = the look of the style profile (plain when it has none).</summary>
+        public string Look { get; set; }
         /// <summary>dawn | day | dusk | night | interior</summary>
         public string TimeOfDay { get; set; }
         /// <summary>clear | rain | snow | ash | mist</summary>

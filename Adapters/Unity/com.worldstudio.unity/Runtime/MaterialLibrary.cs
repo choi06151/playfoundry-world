@@ -14,7 +14,10 @@ namespace WorldStudio.UnityAdapter
         private readonly Dictionary<string, Material> _materials = new Dictionary<string, Material>();
         private readonly Dictionary<string, Texture2D[]> _textures = new Dictionary<string, Texture2D[]>();
 
-        public MaterialLibrary(StylePalette style, IBuildBackend backend) { Style = style; _backend = backend; }
+        /// <summary>Null = plain URP/Lit materials.</summary>
+        public readonly WorldStudio.Core.LookSetup Look;
+
+        public MaterialLibrary(StylePalette style, IBuildBackend backend, WorldStudio.Core.LookSetup look = null) { Style = style; _backend = backend; Look = look; }
         public int Count { get { return _materials.Count; } }
 
         public static Shader Lit()
@@ -22,6 +25,53 @@ namespace WorldStudio.UnityAdapter
             var s = Shader.Find("Universal Render Pipeline/Lit");
             if (s == null) throw new System.InvalidOperationException("Shader 'Universal Render Pipeline/Lit' not found. The Universal Render Pipeline must be installed and assigned (menu World Studio > Set Up URP Project).");
             return s;
+        }
+
+        public static Shader Stylized()
+        {
+            var s = Resources.Load<Shader>("WorldStudioStylized");
+            if (s == null || !s.isSupported) throw new System.InvalidOperationException("Shader 'World Studio/Stylized' is missing or does not work with this render pipeline (needs URP).");
+            return s;
+        }
+
+        /// <summary>Empty material in the look of the level.</summary>
+        private Material Body(string key)
+        {
+            if (Look == null) return Make(key, Lit());
+            var m = Make(key, Stylized()); Dress(m); return m;
+        }
+        private void Dress(Material m)
+        {
+            m.SetFloat("_Bands", Look.ShadeBands); m.SetFloat("_BandSoftness", (float)Look.BandSoftness); m.SetFloat("_Rim", (float)Look.Rim); m.SetFloat("_Gradient", (float)Look.Gradient); m.SetFloat("_Paint", (float)Look.Pattern);
+            m.SetFloat("_OutlineWidth", (float)Look.Outline); m.SetColor("_ShadowTint", Conv.FromLinear(Look.ShadowTint, new Color(0.6f, 0.6f, 0.8f)));
+            m.SetShaderPassEnabled("SRPDefaultUnlit", Look.Outline > 0); // the outline pass
+        }
+
+        /// <summary>Same material without an outline: seams between merged floors and walls and marks on the ground would be drawn as broken lines.</summary>
+        private Material Plain(string key, Material source)
+        {
+            Material m;
+            if (_materials.TryGetValue(key, out m)) return m;
+            m = new Material(source) { name = "WS_" + key }; m.SetFloat("_OutlineWidth", 0); m.SetShaderPassEnabled("SRPDefaultUnlit", false);
+            return Keep(key, m);
+        }
+        /// <summary>Material of props that lie flat on the ground.</summary>
+        public Material PaletteFlat() { return Look == null || Look.Outline <= 0 ? Palette() : Plain("PaletteFlat", Palette()); }
+        /// <summary>Material of the large merged boxes; single stones and pillars keep their outline.</summary>
+        public Material Ground(string kind) { return Look == null || Look.Outline <= 0 || (kind != "floor" && kind != "wall" && kind != "stair" && kind != "ceiling") ? Surface(kind) : Plain("Ground_" + kind, Surface(kind)); }
+
+        /// <summary>A model from outside in the look of the level: keeps its colours and texture. Transparent and cut-out materials stay as they are.</summary>
+        public Material Restyle(Material source)
+        {
+            if (Look == null || source == null || source.shader == null || source.shader.name == "World Studio/Stylized" || source.renderQueue > (int)RenderQueue.Geometry + 100) return source;
+            string key = "Model_" + source.name + "_" + source.GetInstanceID(); Material m;
+            if (_materials.TryGetValue(key, out m)) return m;
+            m = Body(key);
+            string map = source.HasProperty("_BaseMap") ? "_BaseMap" : source.HasProperty("_MainTex") ? "_MainTex" : null, tint = source.HasProperty("_BaseColor") ? "_BaseColor" : source.HasProperty("_Color") ? "_Color" : null;
+            if (map != null) { m.SetTexture("_BaseMap", source.GetTexture(map)); m.SetTextureScale("_BaseMap", source.GetTextureScale(map)); m.SetTextureOffset("_BaseMap", source.GetTextureOffset(map)); }
+            if (tint != null) m.SetColor("_BaseColor", source.GetColor(tint));
+            if (source.IsKeywordEnabled("_EMISSION") && source.HasProperty("_EmissionColor")) { m.SetColor("_EmissionColor", source.GetColor("_EmissionColor")); if (source.HasProperty("_EmissionMap") && source.GetTexture("_EmissionMap") != null) m.SetTexture("_EmissionMap", source.GetTexture("_EmissionMap")); }
+            return Keep(key, m);
         }
 
         private Material Make(string key, Shader shader)
@@ -46,9 +96,9 @@ namespace WorldStudio.UnityAdapter
             }
             tex.SetPixels(c); tex.Apply(false); em.SetPixels(e); em.Apply(false);
             Own(tex); Own(em);
-            m = Make("Palette", Lit());
+            m = Body("Palette");
             m.SetTexture("_BaseMap", tex);
-            m.SetFloat("_Smoothness", 0.18f);
+            if (Look == null) m.SetFloat("_Smoothness", 0.18f);
             Emission(m, em, Color.white * 2.2f);
             return Keep("Palette", m);
         }
@@ -65,16 +115,16 @@ namespace WorldStudio.UnityAdapter
             for (int i = 0; i < colors.Count; i++) { tex.SetPixel(i, 0, colors[i]); em.SetPixel(i, 0, glow[i] ? colors[i] : Color.black); any |= glow[i]; }
             tex.Apply(false); em.Apply(false);
             Own(tex); Own(em);
-            m = Make(key, Lit());
+            m = Body(key);
             m.SetTexture("_BaseMap", tex);
-            m.SetFloat("_Smoothness", 0.05f);
+            if (Look == null) m.SetFloat("_Smoothness", 0.05f);
             if (any) Emission(m, em, Color.white * 1.8f);
             return Keep(key, m);
         }
 
         private static void Emission(Material m, Texture map, Color c)
         {
-            m.EnableKeyword("_EMISSION");
+            if (m.shader.name != "World Studio/Stylized") m.EnableKeyword("_EMISSION");
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             m.SetTexture("_EmissionMap", map);
             m.SetColor("_EmissionColor", c);
@@ -104,7 +154,14 @@ namespace WorldStudio.UnityAdapter
                 case "hazard": slot = Slot.GlowDanger; pattern = "noise"; break;
                 case "door_locked": slot = Slot.Gold; pattern = "plank"; break;
                 case "door_gate": slot = Slot.Metal; pattern = "plank"; break;
+                case "accent": slot = Slot.Accent; pattern = "noise"; break;
                 default: slot = Slot.Stone; pattern = "noise"; break;
+            }
+            if (Look != null)
+            {
+                // no texture: broad patches come from the shader, masonry from real stones (Dresser)
+                m = Body("Surface_" + kind); m.SetColor("_BaseColor", kind == "trim" ? StylePalette.Of(Look, "trim") : Style[slot]);
+                return Keep(kind, m);
             }
             var t = Textures(pattern);
             m = Make("Surface_" + kind, Lit());

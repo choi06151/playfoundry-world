@@ -40,9 +40,9 @@ public sealed class StudioApi(Studio st)
     }
 
     /// <summary>Places environment art again, optionally in another style. Structure and gameplay stay.</summary>
-    public Outcome Decorate(LoadedLevel l, string style, string outRoot = null)
+    public Outcome Decorate(LoadedLevel l, string style, string outRoot = null, string look = null)
     {
-        SpecLoader.LoadStyles(st); var spec = l.Spec; if (style != null) { spec.Environment.StyleProfile = style; spec.ArtStyle = style; } try { StudioPipeline.CheckSpec(spec); } catch (SpecException e) { throw new UserException(e.Message); }
+        SpecLoader.LoadStyles(st); var spec = l.Spec; if (style != null) { spec.Environment.StyleProfile = style; spec.ArtStyle = style; } if (look != null) spec.Environment.Look = look; try { StudioPipeline.CheckSpec(spec); } catch (SpecException e) { throw new UserException(e.Message); }
         var m = l.Map.Clone(); m.ArtStyle = spec.ArtStyle; EnvironmentStage.Clear(m); var gray = m.Clone(); EnvironmentStage.Apply(m, spec, m.Seed); return Finish(new LoadedLevel { Map = m, Spec = spec }, gray, [], 0, "decorate", outRoot);
     }
 
