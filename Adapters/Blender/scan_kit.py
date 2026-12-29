@@ -128,7 +128,12 @@ class Scans:
         image = lambda t: str(f.parent / doc["images"][doc["textures"][t["index"]]["source"]]["uri"]) if t else None
         for m in doc["materials"]:
             pbr = m.get("pbrMetallicRoughness", {})
-            self.used[m["name"]] = {"kind": "cutout" if m.get("alphaMode", "OPAQUE") != "OPAQUE" else "model", "diff": image(pbr.get("baseColorTexture")), "arm": image(pbr.get("metallicRoughnessTexture")), "nor": image(m.get("normalTexture")), "flip_green": True, "metres": [1, 1], **self.theme.get("look", {}).get(name, {})}
+            diff, see = image(pbr.get("baseColorTexture")), m.get("alphaMode", "OPAQUE") != "OPAQUE"
+            if see and "glass" in m["name"].lower() or not diff:          # the pane of a lamp is seen through, not cut out; what has no picture is its bulb
+                self.used[m["name"]] = {"kind": "glass" if diff else "bulb"}
+                continue
+            self.used[m["name"]] = {"kind": "cutout" if see else "model", "diff": diff, "arm": image(pbr.get("metallicRoughnessTexture")), "nor": image(m.get("normalTexture")), "flip_green": True, "metres": [1, 1], **self.theme.get("look", {}).get(name, {})}
+        low, high = np.full(3, np.inf), np.full(3, -np.inf)
         for o in fresh:
             if o.type != "MESH":
                 continue
@@ -137,6 +142,8 @@ class Scans:
             o.data.vertices.foreach_get("co", v)
             v = v.reshape(-1, 3)
             c = (v.min(0) + v.max(0)) / 2
+            low, high = np.minimum(low, v.min(0)), np.maximum(high, v.max(0))
+            o.data["from"] = [float(c[0]), float(c[1]), float(v[:, 2].min())]
             o.data.transform(Matrix.Translation((-c[0], -c[1], -v[:, 2].min())))
             o.data["size"] = [float(x) for x in np.ptp(v, axis=0)]
             if any(self.used.get(s.name, self.used.get(s.name.rsplit(".", 1)[0], {})).get("kind") == "cutout" for s in o.data.materials):          # plants bend more the higher they are
@@ -147,6 +154,8 @@ class Scans:
                 if s.name not in self.used:
                     o.data.materials[i] = slot(s.name.rsplit(".", 1)[0])
             out.append(o.data)
+        for me in out:                                       # where this piece sits in the whole, which stands on its own middle
+            me["within"] = [me["from"][0] - float(low[0] + high[0]) / 2, me["from"][1] - float(low[1] + high[1]) / 2, me["from"][2] - float(low[2])]
         for o in fresh:
             bpy.data.objects.remove(o)
         self._models[name] = sorted(out, key=lambda m: m.name)
@@ -249,8 +258,8 @@ def pointed(x, half, spring, sharp=1.35):
     return spring + np.sqrt(np.clip(r * r - (np.abs(x) + r - half) ** 2, 0, None))
 
 
-def wall(kit, a, b, height, age, thick=.9, openings=(), top=None, step=.014, depth=.105, role="wall", core="core", trim="trim"):
-    """A wall from a to b (x, y); its good side is on the left when walking from a to b. top(u): height where it broke off. openings: dicts of at, half, sill, spring, sharp."""
+def wall(kit, a, b, height, age, thick=.9, openings=(), top=None, step=.014, depth=.105, role="wall", core="core", trim="trim", crisp=False):
+    """A wall from a to b (x, y); its good side is on the left when walking from a to b. top(u): height where it broke off, or, when crisp, where it was built to. openings: dicts of at, half, sill, spring, sharp."""
     a, b = np.array(a, float), np.array(b, float)
     L = np.linalg.norm(b - a)
     t = np.array([*(b - a) / L, 0])
@@ -270,21 +279,22 @@ def wall(kit, a, b, height, age, thick=.9, openings=(), top=None, step=.014, dep
     P = A + U[..., None] * t + Z[..., None] * UP
     parts = [sheet(kit, "wall", role, P, np.stack([U / m[0] + shift, Z / m[1]], -1), depth, age, keep, out=1 if np.dot(slopes(P[:3, :3])[0, 0], n) > 0 else -1)]
     if top is not None:                                      # the broken top shows the rubble core
+        core = role if crisp else core
         c = kit.surface(core)["metres"]
         nt = int(thick / .02) + 1
         U, T = np.meshgrid(u, np.linspace(0, thick, nt))
         bump = noise(np.stack([U * 2.2, T * 2.2, U * 0], -1), 4, 8) - .5
-        slip = (noise(np.stack([U * 1.4, T * 3.5, U * 0 + 4], -1), 4, 9) - .5) * 1.1 * ramp(T, 0, .25)          # the core breaks along another line than the face
+        slip = 0 * U if crisp else (noise(np.stack([U * 1.4, T * 3.5, U * 0 + 4], -1), 4, 9) - .5) * 1.1 * ramp(T, 0, .25)          # the core breaks along another line than the face
         Z = np.clip(top(np.clip(U + slip, 0, L)), .3, height)
         w = int(.26 / step)                                  # the core stays behind the stones of the crown: the lowest point around, never a fold
         low = np.lib.stride_tricks.sliding_window_view(np.pad(Z, ((0, 0), (w, w)), mode="edge"), 2 * w + 1, axis=1).min(-1)
-        Z += (np.maximum(low - .12, .2) - Z + bump * .4) * ramp(T, 0, .07)
+        Z += bump * .05 * ramp(T, 0, .07) if crisp else (np.maximum(low - .12, .2) - Z + bump * .4) * ramp(T, 0, .07)
         P = A + U[..., None] * t - T[..., None] * n + Z[..., None] * UP
         s = np.concatenate([np.zeros((nt, 1)), np.cumsum(np.hypot(np.diff(U, axis=1), np.diff(Z, axis=1)), 1)], 1)
         even = np.linspace(0, 1, int(s[:, -1].mean() / .02))                    # points at even distances along the break: a cliff gets as many as a ledge
         P = np.stack([np.stack([np.interp(even * s[i, -1], s[i], P[i, :, k]) for k in range(3)], -1) for i in range(nt)])
         U, T = even[None] * s.mean(0)[-1] + T[:, :1] * 0, T[:, :1] + even[None] * 0
-        parts.append(sheet(kit, "wall_core", core, P, np.stack([U / c[0], T / c[1]], -1), .16, age, out=1 if slopes(P[:3, :3])[0, 0][2] > 0 else -1, scanned_normals=False, rough=.34))
+        parts.append(sheet(kit, "wall_core", core, P, np.stack([U / c[0], T / c[1]], -1), .03 if crisp else .16, age, out=1 if slopes(P[:3, :3])[0, 0][2] > 0 else -1, scanned_normals=False, rough=.03 if crisp else .34))
     for o in openings:
         parts += arch(kit, A + o["at"] * t, t, n, o, age, thick, trim)
         if o.get("tracery"):

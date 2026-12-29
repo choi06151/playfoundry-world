@@ -18,9 +18,9 @@ CM, TAG = 100.0, "worldstudio_scene"
 mel, eal, tools = unreal.MaterialEditingLibrary, unreal.EditorAssetLibrary, unreal.AssetToolsHelpers.get_asset_tools()
 P, ST = unreal.MaterialProperty, unreal.MaterialSamplerType
 USE = (unreal.MaterialUsage.MATUSAGE_NANITE, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
-LOOK = {"Tint": (1, 1, 1), "Saturation": 1.0, "RoughScale": 1.0, "NormalScale": 1.0, "Growth": 1.0, "Wet": 1.0, "Dirt": 1.0, "Dust": 0.0, "Macro": 1.0}
+LOOK = {"Tint": (1, 1, 1), "Saturation": 1.0, "RoughScale": 1.0, "NormalScale": 1.0, "Growth": 1.0, "Settled": 0.0, "Wet": 1.0, "Damp": 0.0, "Stain": 0.0, "Dirt": 1.0, "Dust": 0.0, "Macro": 1.0}
 MOVE = {"Sway": 9.0, "Flutter": 1.0, "Wave": 0.0}             # cm at the tip in a gust, quick shiver of leaves, travelling folds of cloth in cm
-LIGHT = {"sky": 3.0, "sky_brightness": 0.35, "fog": 0.05, "fog_falloff": 0.02, "cloud_material": "/Engine/EngineSky/VolumetricClouds/m_SimpleVolumetricCloud_Inst", "sky_colour": (1, 1, 1), "shafts": 1.0, "exposure": -7.7, "bloom": 0.5, "vignette": 0.4, "temperature": 6500.0, "saturation": 0.95, "contrast": 1.06, "wind": 1.0, "clouds": 0.0, "ripples": 1.0, "volumetric_clouds": False}
+LIGHT = {"sky": 3.0, "sky_brightness": 0.35, "fog": 0.05, "fog_falloff": 0.02, "cloud_material": "/Engine/EngineSky/VolumetricClouds/m_SimpleVolumetricCloud_Inst", "sky_colour": (1, 1, 1), "shafts": 1.0, "exposure": -7.7, "bloom": 0.5, "vignette": 0.4, "temperature": 6500.0, "saturation": 0.95, "contrast": 1.06, "wind": 1.0, "clouds": 0.0, "ripples": 1.0, "volumetric_clouds": False, "focus": 0.0, "aperture": 4.0, "grain": 0.0, "fringe": 0.0, "flare": 1.0, "shadows": (1, 1, 1), "highlights": (1, 1, 1), "local_contrast": 1.0}          # from focus on: the camera. focus in metres, 0 is sharp everywhere
 
 
 # --- files -> assets --------------------------------------------------------------------------------------------------
@@ -140,17 +140,22 @@ class Graph:
 
 
 # g: growth, p: standing water, w: damp. The scan of the growth decides where it breaks through first, so the edge is never a soft gradient.
+# Damp: wet at least this much, everywhere: rain.
+# Stain: dark runs down a wall and large lighter and darker areas, so that one scan does not repeat over a whole building.
+# Settled: how much of what falls from the sky (snow, ash, sand: the scan of the layer) stays on every face that looks up, down to the ledge of a single stone.
 MASKS = """float up=saturate(N.z);
-float g=saturate(V.r*Growth); g=smoothstep(.38,.62,g+(dot(G,float3(.3,.6,.1))-.12)*1.1*step(.02,g));
-float w=saturate(V.g*Wet), p=smoothstep(.62,.80,w-(A.r-.75)*.25)*smoothstep(.93,.985,N.z);
+float g=saturate(V.r*Growth); float ly=dot(G,float3(.3,.6,.1)); ly=lerp(ly-.12,(ly/max(dot(L,float3(.3,.6,.1)),.02)-1)*.12,step(.3,dot(L,float3(.3,.6,.1))))*1.1; g=smoothstep(.38,.62,g+ly*step(.02,g));
+g=max(g,smoothstep(.40,.60,normalize(W).z*Settled+ly));
+float w=max(saturate(V.g*Wet),Damp), p=smoothstep(.62,.80,w-(A.r-.75)*.25)*smoothstep(.93,.985,N.z);
 """
-COLOUR = MASKS + """float3 c=D*Tint; float l=dot(c,float3(.3,.59,.11)); c=lerp(l.xxx,c,Saturation);
+COLOUR = "NOISE" + MASKS + """float3 c=D*Tint; float l=dot(c,float3(.3,.59,.11)); c=lerp(l.xxx,c,Saturation);
 float m=dot(B,float3(.3,.59,.11))/max(dot(E,float3(.3,.59,.11)),.02); c*=lerp(1,clamp(m,.55,1.6),.55*Macro);
-c*=lerp(float3(1,1,1),float3(.40,.36,.31),saturate(V.b*Dirt)*.8);
+c*=lerp(float3(1,1,1),float3(.40,.36,.31),saturate(V.b*Dirt)*.8); float run=0;
+[branch] if(Stain>0){ float3 k=P/100.0; float a=(k.x+k.y)*1.1; run=smoothstep(.44,.66,q.n(float3(a*2.3,(k.x-k.y)*.9,k.z*.13))*.55+q.n(float3(a*.35,7,k.z*.22))*.45)*(1-up)*saturate(Stain); c*=lerp(float3(1,1,1),float3(.36,.38,.36),run); c*=lerp(1,lerp(.62,1.3,q.fbm(k*.33+5)),saturate(Stain)); }
 c=lerp(c,float3(.20,.175,.145),saturate(up*up*Dust*(.55+.45*A.g)));
 c=lerp(c,G*lerp(.75,1.15,A.r),g);
 c*=lerp(1,.50,w*(1-.4*g)); c=lerp(c,c*float3(.45,.42,.36),p);
-float r=lerp(A.g*RoughScale,H.g,g); r=lerp(r,r*.55,w); r=lerp(r,.045,p);
+float r=lerp(A.g*RoughScale,H.g,g); r=lerp(r,r*.55,w); r*=1-.35*run*Damp; r=lerp(r,.045,p);
 return float4(c,clamp(r,.04,1));"""
 NORMAL = "RIPPLE" + MASKS + """float3 n=X; n.xy*=NormalScale; n=normalize(lerp(n,Y,g)); return normalize(lerp(n,float3(rp,1),p*.97));"""
 
@@ -176,6 +181,14 @@ l=(ResolvedView.ViewRight*(UV.x-.5)+ResolvedView.ViewUp*(UV.y-.5))*length(l)*1.4
 float a=T*(1.2+2*r)+r*60, b=T*(.9+1.5*frac(r*7))+r*90; float s,c; sincos(a,s,c); l=float3(l.x*c-l.y*s,l.x*s+l.y*c,l.z); sincos(b,s,c); l=float3(l.x,l.y*c-l.z*s,l.y*s+l.z*c);
 #endif
 return O+way+l*k-P;"""
+# Rain: thin streaks along the way they fall, never thinner than a pixel, and what jumps up where a drop hits the ground.
+RAIN = NOISE + """float r=q.h(floor(O*3.1)), s=length(P-O)*1.41, t=frac(T*Speed*(.85+.3*r)/Fall+r); float3 dir=normalize(float3(float2(.35,1)*.13*Wind,-1)), at=O+dir*(t-.5)*Fall, v=at-C;
+return at+normalize(cross(dir,v))*(UV.x-.5)*max(.20,length(v)*.0011)+dir*(UV.y-.5)*s-P;"""
+RAIN_SEEN = """float d=length(P-C); return saturate(1-abs(UV.x-.5)*2)*sin(UV.y*3.1416)*.34*saturate(.25/(d*.0012)+.25)*saturate((d-60)/90);"""
+SPLASH = NOISE + """float r=q.h(floor(O*3.1)), k=T*2.6+r*17, s=length(P-O)*1.41*(.5+.7*frac(k)); float3 at=O+float3(q.h(O+floor(k))-.5,q.h(O.yzx+floor(k)*3)-.5,0)*30;
+return at+normalize(cross(float3(0,0,1),at-C))*(UV.x-.5)*s+float3(0,0,(1-UV.y)*s*.7)-P;"""
+SPLASH_SEEN = NOISE + """float r=q.h(floor(O*3.1)), k=T*2.6+r*17, f=frac(k), x=abs(UV.x-.5)*2, y=1-UV.y; float n=q.n(float3(UV*13,floor(k)+r*50));
+return smoothstep(.5,.72,n)*saturate(1-abs(y-sin(f*3.1416)*(.25+.6*x))*3.2)*saturate((1-x)*3)*(1-f)*.75;"""
 RIPPLE = """struct R { float2 ring(float2 p,float t){ float2 s=0; for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++){ float2 c=floor(p)+float2(i,j); float3 h=frac(sin(float3(dot(c,float2(127.1,311.7)),dot(c,float2(269.5,183.3)),dot(c,float2(419.2,371.9))))*43758.5453);
 float2 v=p-c-h.xy; float a=frac(t*.23+h.z), d=length(v), w=d-a*1.1; s+=v/max(d,.01)*sin(w*42)*exp(-w*w*90)*(1-a)*(1-a)*step(.45,h.x); } return s; }
 float2 wave(float2 p,float t){ return float2(cos(p.x*5.1+p.y*2.3+t*1.3)+cos(p.x*-3.7+p.y*6.9-t*1.7)*.6,cos(p.y*4.7-p.x*2.9+t*1.1)+cos(p.y*7.3+p.x*3.1+t*1.9)*.6); } } y;
@@ -213,8 +226,12 @@ def scan_material(folder, name, tex, layer, cutout=False, falling=False):
     mean = g.node("TextureSampleParameter2D", parameter_name="Diff", texture=tex["diff"], sampler_type=ST.SAMPLERTYPE_COLOR, sampler_source=unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS, mip_value_mode=unreal.TextureMipValueMode.TMVM_MIP_LEVEL, const_mip_value=11)
     g.link(uv, mean, "UVs")
     k = {n_: g.number(n_, v_) for n_, v_ in LOOK.items()}
-    masks = dict(N=n, V=(v, ""), G=(gd, "RGB"), A=(a, "RGB"), Growth=k["Growth"], Wet=k["Wet"])
-    c = g.custom(COLOUR, 4, **masks, D=(d, "RGB"), B=(b, "RGB"), E=(mean, "RGB"), H=(ga, "RGB"), Tint=k["Tint"], **{q: k[q] for q in ("Saturation", "Macro", "Dirt", "Dust", "RoughScale")})
+    flat = g.node("TextureSampleParameter2D", parameter_name="LayerDiff", texture=layer["diff"], sampler_type=ST.SAMPLERTYPE_COLOR, sampler_source=unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS, mip_value_mode=unreal.TextureMipValueMode.TMVM_MIP_LEVEL, const_mip_value=11)
+    g.link(side, flat, "UVs")
+    world = g.node("Transform", transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_TANGENT, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
+    g.link(x, world, out="RGB")
+    masks = dict(N=n, V=(v, ""), G=(gd, "RGB"), L=(flat, "RGB"), W=world, A=(a, "RGB"), Growth=k["Growth"], Settled=k["Settled"], Wet=k["Wet"], Damp=k["Damp"])
+    c = g.custom(COLOUR.replace("NOISE", NOISE), 4, **masks, P=w, Stain=k["Stain"], D=(d, "RGB"), B=(b, "RGB"), E=(mean, "RGB"), H=(ga, "RGB"), Tint=k["Tint"], **{q: k[q] for q in ("Saturation", "Macro", "Dirt", "Dust", "RoughScale")})
     nn = g.custom(NORMAL.replace("RIPPLE", RIPPLE), 3, **masks, P=w, T=g.node("Time"), Ripples=g.number("Ripples", 1.0), X=(x, "RGB"), Y=(gn, "RGB"), NormalScale=k["NormalScale"])
     rgb, rough = g.node("ComponentMask", r=True, g=True, b=True, a=False), g.node("ComponentMask", r=False, g=False, b=False, a=True)
     g.link(c, rgb)
@@ -233,12 +250,14 @@ def scan_material(folder, name, tex, layer, cutout=False, falling=False):
     return g.done()
 
 
-def plain(folder, name, colour, rough, emissive=None, **props):
+def plain(folder, name, colour, rough, emissive=None, opacity=None, **props):
     g = Graph(folder, name, **props)
     g.out(g.node("Constant3Vector", constant=unreal.LinearColor(*colour, 1)), P.MP_BASE_COLOR)
     g.out(g.node("Constant", r=rough), P.MP_ROUGHNESS)
     if emissive:
         g.out(g.node("Constant3Vector", constant=unreal.LinearColor(*emissive, 1)), P.MP_EMISSIVE_COLOR)
+    if opacity:
+        g.out(g.node("Constant", r=opacity), P.MP_OPACITY)
     return g.done()
 
 
@@ -279,12 +298,21 @@ def water(folder):
     return g.done()
 
 
-def mote(folder):
-    """Dust in the sun: lit by the light that reaches the place, so it only shows in the beams."""
-    g = Graph(folder, "M_Mote", two_sided=True, blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL, max_world_position_offset_displacement=600.0)
+def mote(folder, snow=False):
+    """Dust in the sun: lit by the light that reaches the place, so it only shows in the beams. Snow is the same, denser and falling."""
+    g = Graph(folder, "M_Flake" if snow else "M_Mote", two_sided=True, blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL, max_world_position_offset_displacement=600.0)
     g.out(g.node("Constant3Vector", constant=unreal.LinearColor(1, .95, .85, 1)), P.MP_BASE_COLOR)
-    g.out(g.custom("float d=length(UV-.5)*2; return pow(saturate(1-d),1.5)*.8*saturate((length(P-C)-40)/60);", 1, UV=g.node("TextureCoordinate"), P=g.node("WorldPosition"), C=g.node("CameraPositionWS")), P.MP_OPACITY)
-    drift(g, 260.0, 5.0, True)
+    g.out(g.custom("float d=length(UV-.5)*2; return POWER*saturate((length(P-C)-40)/60);".replace("POWER", "saturate((1-d)*2.2)*.9" if snow else "pow(saturate(1-d),1.5)*.8"), 1, UV=g.node("TextureCoordinate"), P=g.node("WorldPosition"), C=g.node("CameraPositionWS")), P.MP_OPACITY)
+    drift(g, 700.0 if snow else 260.0, 95.0 if snow else 5.0, True)
+    return g.done()
+
+
+def rain(folder, splash=False):
+    g = Graph(folder, "M_Splash" if splash else "M_Rain", two_sided=True, blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL, max_world_position_offset_displacement=600.0)
+    at = dict(O=origin(g), T=g.node("Time"), UV=g.node("TextureCoordinate"), P=g.node("WorldPosition"), C=g.node("CameraPositionWS"))
+    g.out(g.node("Constant3Vector", constant=unreal.LinearColor(.80, .88, 1, 1)), P.MP_BASE_COLOR)
+    g.out(g.custom(SPLASH if splash else RAIN, 3, **at, Wind=g.number("Wind", 1.0), Fall=g.number("Fall", 900.0), Speed=g.number("Speed", 720.0)), P.MP_WORLD_POSITION_OFFSET)
+    g.out(g.custom(SPLASH_SEEN if splash else RAIN_SEEN, 1, **at), P.MP_OPACITY)
     return g.done()
 
 
@@ -330,8 +358,9 @@ def materials(s, base):
     home, kinds_used, look = base + "/Materials", {m["kind"] for m in s["materials"].values()}, {**LIGHT, **s.get("look", {})}
     parent = {n: scan_material(home, f"M_Scan{n}", first, moss, bool(n), n == "Drift") for n in ("", "Cutout", "Drift")}
     out = {"wax": plain(base + "/Materials", "M_Wax", (.62, .52, .36), .38, emissive=(16, 6, 1.4)), "flame": flame(home)}
-    own = {"grass": lambda: leafy(home, "M_Grass", (.035, .040, .014), (.20, .22, .070), .55), "stem": lambda: leafy(home, "M_Stem", (.055, .042, .028), (.075, .060, .035), .8, True), "water": lambda: water(home), "mote": lambda: mote(home)}
-    out.update({k: make() for k, make in own.items() if k in kinds_used})
+    own = {"grass": lambda: leafy(home, "M_Grass", (.035, .040, .014), (.20, .22, .070), .55), "stem": lambda: leafy(home, "M_Stem", (.055, .042, .028), (.075, .060, .035), .8, True), "water": lambda: water(home), "mote": lambda: mote(home), "glass": lambda: plain(home, "M_Glass", (.5, .5, .5), .08, blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, opacity=.12), "flake": lambda: mote(home, True), "bulb": lambda: plain(home, "M_Bulb", (.5, .4, .3), .3, emissive=(9000, 3900, 1000)), "rain": lambda: rain(home), "splash": lambda: rain(home, True)}
+    made = {k: make() for k, make in own.items() if k in kinds_used}
+    out.update({n: made[m["kind"]] for n, m in s["materials"].items() if m["kind"] in made})
     for n, m in scans.items():
         path = f"{base}/Materials/MI_{n}"
         i = eal.load_asset(path) if eal.does_asset_exist(path) else tools.create_asset(f"MI_{n}", base + "/Materials", unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
@@ -360,11 +389,11 @@ def run():
     src, level = os.path.dirname(os.environ["WORLDSTUDIO_SCENE"]).replace("\\", "/"), os.environ["WORLDSTUDIO_LEVEL"]
     base = level + "_Assets"
     levels, actors = (unreal.get_editor_subsystem(x) for x in (unreal.LevelEditorSubsystem, unreal.EditorActorSubsystem))
-    soft = ("flame", "water", "mote", "leaves", "ivy")               # without Nanite
+    soft = ("flame", "water", "mote", "flake", "rain", "splash", "leaves", "ivy", *(n for n, m in s["materials"].items() if m["kind"] == "glass"))          # without Nanite
     names, fresh = {x["name"]: x["materials"] for x in s["meshes"]}, 0
     for nanite in (True, False):
         want = {}
-        for n in (n for n, m in names.items() if (m[0] not in soft) == nanite):
+        for n in (n for n, m in names.items() if (not set(m) & set(soft)) == nanite):
             with open(f"{src}/meshes/{n}.glb", "rb") as f:
                 mark_of = f"{hashlib.sha1(f.read()).hexdigest()}-{int(nanite)}"
             old = eal.load_asset(f"{base}/Meshes/{n}") if eal.does_asset_exist(f"{base}/Meshes/{n}") else None
@@ -421,7 +450,7 @@ def run():
             e.add_new_subobject(unreal.AddNewSubobjectParams(parent_handle=e.k2_gather_subobject_data_for_instance(a)[0], new_class=unreal.InstancedStaticMeshComponent, blueprint_context=None))
             c = a.get_component_by_class(unreal.InstancedStaticMeshComponent)
         c.set_editor_property("static_mesh", mesh[x["name"]])
-        c.set_editor_property("cast_shadow", x["materials"][0] not in ("flame", "water", "mote"))
+        c.set_editor_property("cast_shadow", x.get("shadow", True) and x["materials"][0] not in ("flame", "water", "mote", "flake", "rain", "splash"))
         c.set_collision_profile_name("BlockAll" if x["solid"] else "NoCollision")
         if len(rows) > 1:
             c.add_instances(rows, False, True)
@@ -472,9 +501,13 @@ def run():
     post = mark(unreal.PostProcessVolume, "Look", "Light")
     post.set_editor_property("unbound", True)
     q = post.get_editor_property("settings")
-    grade = lambda v: unreal.Vector4(1, 1, 1, v)
+    grade, tint = lambda v: unreal.Vector4(1, 1, 1, v), lambda c: unreal.Vector4(*c, 1)
+    lens = {"grain": ("film_grain_intensity",), "fringe": ("scene_fringe_intensity",), "flare": ("lens_flare_intensity",), "shadows": ("color_gain_shadows",), "highlights": ("color_gain_highlights",), "local_contrast": ("local_exposure_highlight_contrast_scale", "local_exposure_shadow_contrast_scale")}
+    camera = {n: tint(v) if k in ("shadows", "highlights") else v for k, v in s.get("look", {}).items() for n in lens.get(k, ())}          # what the theme does not name stays as the project has it
+    if look["focus"]:
+        camera.update(depth_of_field_focal_distance=look["focus"] * CM, depth_of_field_fstop=look["aperture"])
     for n, v in {"auto_exposure_method": unreal.AutoExposureMethod.AEM_MANUAL, "auto_exposure_apply_physical_camera_exposure": False, "auto_exposure_bias": look["exposure"], "bloom_intensity": look["bloom"], "vignette_intensity": look["vignette"], "motion_blur_amount": .2, "white_temp": look["temperature"],
-                 "color_saturation": grade(look["saturation"]), "color_contrast": grade(look["contrast"]), "dynamic_global_illumination_method": unreal.DynamicGlobalIlluminationMethod.LUMEN, "reflection_method": unreal.ReflectionMethod.LUMEN, "lumen_scene_detail": 2.0, "lumen_final_gather_quality": 2.0, "lumen_max_trace_distance": 6000.0}.items():
+                 "color_saturation": grade(look["saturation"]), "color_contrast": grade(look["contrast"]), "dynamic_global_illumination_method": unreal.DynamicGlobalIlluminationMethod.LUMEN, "reflection_method": unreal.ReflectionMethod.LUMEN, "lumen_scene_detail": 2.0, "lumen_final_gather_quality": 2.0, "lumen_max_trace_distance": 6000.0, **camera}.items():
         q.set_editor_property("override_" + n, True)
         q.set_editor_property(n, v)
     post.set_editor_property("settings", q)

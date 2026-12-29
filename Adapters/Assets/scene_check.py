@@ -12,12 +12,12 @@ AGED = {"wall", "floor", "step", "plinth", "column", "rubble", "pebbles"}
 NEEDS = {                                                      # keys that every part of a kind must have
     "wall": ("from", "to", "height"), "floor": ("x", "y"), "step": ("x", "y", "z"), "plinth": ("at", "z", "size"), "column": ("at", "height"),
     "model": ("name", "at", "scale"), "rubble": ("from", "spread", "height", "count"), "scatter": ("names", "count", "x", "y", "scale"), "pebbles": ("count", "x", "y"), "candles": ("at", "radius", "count"),
-    "ivy": ("at", "face", "stems", "spread", "length"), "grass": ("count", "x", "y"), "banner": ("at", "along", "width", "length"), "water": ("x", "y"), "air": ("what", "count", "x", "y", "z", "scale"), "mist": ("at", "size", "density"),
+    "ivy": ("at", "face", "stems", "spread", "length"), "grass": ("count", "x", "y"), "banner": ("at", "along", "width", "length"), "water": ("x", "y"), "air": ("what", "count", "x", "y", "z", "scale"), "mist": ("at", "size", "density"), "light": ("at", "candela"),
 }
 ROLES = {"wall": ("wall", "core", "trim"), "column": ("trim",), "step": ("trim", "floor"), "plinth": ("trim",), "ivy": ("ivy",), "banner": ("cloth",)}          # materials of the theme that a kind uses
 
-LOOK = {"Tint", "Saturation", "RoughScale", "NormalScale", "Growth", "Wet", "Dirt", "Dust", "Macro", "Sway", "Flutter", "Wave", "Wind", "Ripples", "layer"}          # what import_scene.py understands
-LIGHT = {"sky", "sky_brightness", "fog", "fog_falloff", "cloud_material", "sky_colour", "shafts", "exposure", "bloom", "vignette", "temperature", "saturation", "contrast", "wind", "clouds", "ripples", "volumetric_clouds"}
+LOOK = {"Tint", "Saturation", "RoughScale", "NormalScale", "Growth", "Settled", "Wet", "Damp", "Stain", "Dirt", "Dust", "Macro", "Sway", "Flutter", "Wave", "Wind", "Ripples", "layer"}          # what import_scene.py understands
+LIGHT = {"sky", "sky_brightness", "fog", "fog_falloff", "cloud_material", "sky_colour", "shafts", "exposure", "bloom", "vignette", "temperature", "saturation", "contrast", "wind", "clouds", "ripples", "volumetric_clouds", "focus", "aperture", "grain", "fringe", "flare", "shadows", "highlights", "local_contrast"}
 MOST = {"points": 3_000_000, "count": 20_000}                  # more points in one part, or more things in one scene, take too much memory and time
 
 
@@ -64,7 +64,7 @@ def problems(layout: dict, theme: dict) -> list[str]:
     if not layout["views"] or any(not {"at", "to", "fov"} <= set(v) for v in layout["views"].values()):
         out.append("'views' needs at least one camera with at, to and fov")
     out += [f"unusable name of a view: {n!r}" for n in layout["views"] if not re.fullmatch(r"[A-Za-z0-9_]+", n)]
-    if (n := sum(p.get("count", 0) for p in layout["parts"] if isinstance(p.get("count", 0), (int, float)))) > MOST["count"]:
+    if (n := sum(p.get(k, 0) for p in layout["parts"] for k in ("count", "splash") if isinstance(p.get(k, 0), (int, float)))) > MOST["count"]:
         out.append(f"{n} scattered things are too many, {MOST['count']} at most")
     for i, p in enumerate(layout["parts"]):
         kind = p.get("part")
@@ -84,12 +84,19 @@ def problems(layout: dict, theme: dict) -> list[str]:
                 out.append(f"{at}: '{k}' must go from small to large")
         if kind == "water" and not {"z", "fill"} & set(p):
             out.append(f"{at}: needs 'z' (height) or 'fill' (share of the ground under water)")
-        if kind == "air" and p.get("what") not in ("leaves", "motes"):
-            out.append(f"{at}: 'what' is leaves or motes")
+        if kind == "air" and p.get("what") not in ("leaves", "motes", "snow", "rain"):
+            out.append(f"{at}: 'what' is leaves, motes, snow or rain")
         if p.get("what") == "leaves" and "cells" not in p:
             out.append(f"{at}: 'cells' is missing (columns and rows of the sheet of leaves)")
         if (n := points(p)) > MOST["points"]:
             out.append(f"{at}: {n / 1e6:.1f} million points are too many, {MOST['points'] / 1e6:g} at most: raise 'step'")
+        if "lamp" in p and not (isinstance(p["lamp"], dict) and {"up", "candela"} <= set(p["lamp"])):
+            out.append(f"{at}: 'lamp' needs up (metres above the foot) and candela")
+        if kind == "wall" and "crenel" in p:
+            if not isinstance(c := p["crenel"], dict) or not all(isinstance(c.get(k), (int, float)) and c[k] > 0 for k in ("stone", "gap", "deep")):
+                out.append(f"{at}: 'crenel' needs stone, gap and deep in metres")
+            elif "break" in p:
+                out.append(f"{at}: a wall is either broken ('break') or crowned ('crenel'): use two walls")
         if kind == "wall" and p.get("from") == p.get("to"):
             out.append(f"{at}: has no length")
     return out

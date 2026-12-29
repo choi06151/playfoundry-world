@@ -37,6 +37,12 @@ def breaking(b, seed):
     return top
 
 
+def crenels(p):
+    """The teeth on top of a fortress wall: stones as high as the wall, gaps `deep` below."""
+    c = p["crenel"]
+    return lambda u: p["height"] - c["deep"] * ((u + c["gap"] / 2) % (c["stone"] + c["gap"]) < c["gap"])
+
+
 def slab(kit, p, age, d):
     """A step or plinth: a worn block with real joints, open below."""
     if p["part"] == "plinth":
@@ -70,7 +76,7 @@ def slab(kit, p, age, d):
     half = np.array([(x1 - x0) / 2, (y1 - y0) / 2])
     P = np.zeros((len(q), len(ring), 3))
     for j, (o, z) in enumerate(q):
-        s = 1 + o / half if o < -.3 else 1
+        s = 1 + np.maximum(o, -half * .98) / half if o < -.3 else 1          # a long block closes over its short side first
         P[j, :, :2] = c + (ring - c) * s if o < -.3 else ring + out * o
         P[j, :, 2] = z0 + z
     across = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
@@ -164,6 +170,20 @@ def ivy(kit, p, rng, dg):
 UPWARD, LEAF_ODDS = np.array([0, 0, 1.0]), [.02, .02, .13, .14, .13, .14, .14, .14, .14]          # two of the nine leaves are withered: rare
 
 
+def card(kit, kind):
+    """A square that the material turns to the camera: dust, a flake, a streak of rain."""
+    kit.used[kind] = {"kind": kind}
+    return bpy.data.meshes.get(kind) or K.build(kind, kind, [(-.5, 0, -.5), (.5, 0, -.5), (.5, 0, .5), (-.5, 0, .5)], np.array([(0, 1, 2, 3)]), [(0, 0), (1, 0), (1, 1), (0, 1)], normals=[(0, 0, 1)] * 4, link=False)
+
+
+def lamps(kit, p):
+    """A light of its own, for a lantern or a room behind a window. flame: how many times the flame of a candle."""
+    if p.get("flame"):
+        kit.used["flame"] = {"kind": "flame"}
+        K.put(bpy.data.meshes.get("flame") or K.flame(), p["at"], (0, 0, 0), p["flame"])
+    LIGHTS.append({"at": list(p["at"]), "candela": p["candela"], "color": p.get("color", [1.0, .52, .20]), "radius": p.get("radius", .1)})
+
+
 def ground_hit(dg, x, y, z=6.0):
     ok, at, n, _, _, _ = bpy.context.scene.ray_cast(dg, Vector((x, y, z)), Vector((0, 0, -1)))
     return (at.copy(), n.copy()) if ok else (None, None)
@@ -189,7 +209,8 @@ def compose(layout, theme, scans, d):
             top = breaking(p["break"], i) if "break" in p else None
             if top:
                 crown(p, top, rng, blocks)
-            fixed += K.wall(kit, p["from"], p["to"], p["height"], a, openings=p.get("openings", ()), top=top, step=p.get("step", .014) * d)
+            crisp = "crenel" in p
+            fixed += K.wall(kit, p["from"], p["to"], p["height"], a, openings=p.get("openings", ()), top=crenels(p) if crisp else top, step=p.get("step", .014) * d, crisp=crisp)
         elif kind == "floor":
             s = p.get("soil", 0)
             hole = (lambda X, Y, s=s: K.ramp(K.noise(np.stack([X * .55, Y * .55, X * 0], -1), 4, 33), 1 - s * .85, 1.12 - s * .85)) if s else None
@@ -239,8 +260,13 @@ def compose(layout, theme, scans, d):
         kind, dg, spot = p["part"], bpy.context.evaluated_depsgraph_get(), []         # all places are looked up before anything is put there: a new object would rebuild the whole scene
         if kind == "model":
             turn = [math.radians(x) for x in p["lay"]] if "lay" in p else (0, 0, math.radians(p.get("turn", 0)))
-            for m in kit.model(p["name"]):
-                K.put(m, p["at"], turn, p["scale"], solid="lay" not in p and not p.get("far"))
+            foot = Vector(p["at"])
+            if p.get("ground") and (h := ground_hit(dg, foot.x, foot.y, foot.z + 1.5)[0]):          # stands on what is there, `at` z above it
+                foot.z += h.z
+            if lamp := p.get("lamp"):
+                lamps(kit, {**lamp, "at": [foot.x, foot.y, foot.z + lamp["up"]]})
+            for m in kit.model(p["name"]):                     # a model of several pieces stays together
+                K.put(m, foot + Euler(turn).to_matrix() @ (Vector(m["within"]) * p["scale"]), turn, p["scale"], solid="lay" not in p and not p.get("far"), lamp="lamp" in p)
         elif kind in ("scatter", "pebbles"):
             meshes = pebble if kind == "pebbles" else [m for n in p["names"] for m in kit.model(n)]
             for _ in range(p["count"] * 12):
@@ -287,8 +313,10 @@ def compose(layout, theme, scans, d):
                 kit.used["leaves"]["kind"] = "drift"
                 bits = [K.leaf("leaves", i, p["cells"], .11, bend=.45, name="drift") for i in range(p["cells"][0] * p["cells"][1])]
             else:
-                kit.used["mote"] = {"kind": "mote"}
-                bits = [K.build("mote", "mote", [(-.5, 0, -.5), (.5, 0, -.5), (.5, 0, .5), (-.5, 0, .5)], np.array([(0, 1, 2, 3)]), [(0, 0), (1, 0), (1, 1), (0, 1)], normals=[(0, 0, 1)] * 4, link=False)]
+                bits = [card(kit, {"snow": "flake", "rain": "rain"}.get(p["what"], "mote"))]
+                hits = [h for _ in range(p.get("splash", 0)) if (h := ground_hit(dg, rng.uniform(*p["x"]), rng.uniform(*p["y"]), p["z"][1])[0])]
+                for at in hits:                                # drops that hit the ground, whatever is there
+                    K.put(card(kit, "splash"), at, (0, 0, 0), float(rng.uniform(.05, .11)))
             for _ in range(p["count"]):
                 K.put(bits[rng.integers(len(bits))], [rng.uniform(*p[k]) for k in "xyz"], tuple(rng.uniform(0, 6.28, 3)), float(rng.uniform(*p["scale"])))
         elif kind == "mist":
@@ -311,6 +339,8 @@ def compose(layout, theme, scans, d):
                 if rng.uniform() < .8:
                     K.put(fl, (x, y, z + h - .004), (0, 0, 0), float(rng.uniform(.8, 1.25)))
             LIGHTS.append({"at": (c + [0, -.03, .34]).tolist(), "candela": 110.0 * p["count"], "color": [1.0, .52, .20], "radius": p["radius"] * .6})
+        elif kind == "light":
+            lamps(kit, p)
         else:
             raise SystemExit(f"unknown part: {kind}")
         spent[kind], since = spent.get(kind, 0) + time.time() - since, time.time()
@@ -390,15 +420,15 @@ def export(layout, kit, out):
         M = np.array(o.matrix_world)
         T = SWAP @ M[:3, :3] @ SWAP
         s = np.linalg.norm(T, axis=0)
-        rows.setdefault((o.data.name, bool(o.get("solid"))), []).append([*(SWAP @ M[:3, 3]), *quat(T / s), *s])
+        rows.setdefault((o.data.name, bool(o.get("solid")), bool(o.get("lamp"))), []).append([*(SWAP @ M[:3, 3]), *quat(T / s), *s])
     names, meshes = {}, []
-    for (key, solid), items in sorted(rows.items()):
+    for (key, solid, lamp), items in sorted(rows.items()):
         if key not in names:
             name = "SM_" + "".join(c if c.isalnum() else "_" for c in key)
             names[key] = (name, *glb(out / "meshes" / f"{name}.glb", bpy.data.meshes[key]))
         name, mats, tris = names[key]
         total += tris * len(items)
-        meshes.append({"name": name, "materials": mats, "triangles": tris, "solid": solid, "transforms": np.round(items, 5).tolist()})
+        meshes.append({"name": name, "materials": mats, "triangles": tris, "solid": solid, **({"shadow": False} if lamp else {}), "transforms": np.round(items, 5).tolist()})
     turn = lambda p: [p[1], p[0], p[2]]
     used = {m for x in meshes for m in x["materials"]}
     scene = {"format": "worldstudio.scene", "format_version": "1.0", "name": layout["name"], "materials": {k: v for k, v in kit.used.items() if k in used}, "layers": {k: kit.used[k] for k in ("moss", "soil")}, "meshes": meshes,
